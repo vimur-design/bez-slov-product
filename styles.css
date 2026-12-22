@@ -123,6 +123,7 @@ svg { display: block; max-width: 100%; }
 .how { padding-top: 180px; }
 .steps { margin-top: 60px; }
 .step-row { border-bottom: 1px solid var(--line); transition: background-color .24s ease, border-radius .24s ease; }
+.step-row:has(+ .step-row[open]) { border-bottom-color: transparent; }
 .step-row.is-animating { overflow: hidden; will-change: height; }
 .step-row > summary { scroll-margin-top: 24px; }
 .step-row > summary:focus-visible { outline-offset: -6px; border-radius: inherit; }
