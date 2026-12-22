@@ -108,16 +108,16 @@ svg { display: block; max-width: 100%; }
 .section-heading > p { max-width: 1120px; margin: 32px auto 0; line-height: 33px; }
 .situations-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 60px; }
 .situation-card, .start-card { min-width: 0; min-height: 331px; border-radius: 48px; }
-.situation-card { display: flex; flex-direction: column; justify-content: space-between; padding: 35px 40px 12px; background: var(--white); }
+.situation-card { display: flex; flex-direction: column; justify-content: space-between; padding: 35px 40px 40px; background: var(--white); }
 .eyebrow { color: var(--blue); font: 400 20px/26px var(--heading); }
 .situation-number { font-size: 24px; line-height: 36px; }
 .situation-copy { padding-top: 105px; }
 .situation-card h3 { color: var(--blue); font-size: 32px; line-height: 48px; }
 .situation-card p { margin-top: 5px; font-size: 22px; line-height: 30px; }
-.start-card { padding: 42px 40px 26px; background: var(--pink); }
+.start-card { display: flex; flex-direction: column; padding: 42px 40px 40px; background: var(--pink); }
 .start-card h3 { color: var(--blue); font-size: 40px; line-height: 44px; }
-.start-card p { margin-top: 20px; font-size: 24px; line-height: 34px; }
-.start-card .button { margin-top: 20px; }
+.start-card p { margin-top: 20px; margin-bottom: 20px; font-size: 24px; line-height: 34px; }
+.start-card .button { align-self: flex-start; margin-top: auto; }
 
 .white-capsule { border-radius: var(--section-radius); background: var(--white); }
 /* Extend the intro decoration behind the rounded top without moving its circles or content. */
@@ -211,9 +211,13 @@ details[open] > summary .expand-icon::after { transform: rotate(0); }
 .faq { padding-top: 180px; }
 .faq > .section-action { margin-top: 62px; }
 .faq-list { margin-top: 60px; }
-.faq-item { border-bottom: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); transition: background-color .24s ease, border-radius .24s ease; }
+.faq-item:has(+ .faq-item[open]) { border-bottom-color: transparent; }
+.faq-item.is-animating { overflow: hidden; will-change: height; }
+.faq-item > summary { scroll-margin-top: 24px; }
+.faq-item > summary:focus-visible { outline-offset: -6px; border-radius: inherit; }
 .faq-item > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 120px; padding: 39px 47px 33px 53px; color: var(--blue); font: 400 30px/48px var(--heading); }
-.faq-item[open] { border-bottom: 0; border-radius: 48px; background: var(--cream); }
+.faq-item[open] { border: 0; border-radius: 48px; background: var(--cream); }
 .faq-item[open] > summary { min-height: 79px; padding-top: 35px; padding-bottom: 0; line-height: 40px; }
 .faq-answer { min-height: 149px; padding: 32px 53px 86px; }
 .faq-answer p { font-size: 24px; line-height: 31px; }
@@ -412,8 +416,8 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .situation-card p { font-size: 20px; line-height: 28px; }
   .start-card { padding: 28px; }
   .start-card h3 { font-size: 30px; line-height: 35px; }
-  .start-card p { margin-top: 18px; font-size: 20px; line-height: 28px; }
-  .start-card .button { margin-top: 24px; padding-inline: 24px; font-size: 18px; }
+  .start-card p { margin-top: 18px; margin-bottom: 24px; font-size: 20px; line-height: 28px; }
+  .start-card .button { padding-inline: 24px; font-size: 18px; }
   .how, .principles, .benefits, .faq { padding-top: 100px; }
   .steps { margin-top: 40px; }
   .step-row > summary { grid-template-columns: 48px minmax(0, 1fr) 40px; min-height: 114px; gap: 14px; padding: 28px 22px; font-size: 23px; line-height: 31px; }
@@ -504,15 +508,14 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .situations { padding-top: 118px; padding-bottom: 64px; }
   .situations-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
   .situation-card, .start-card { min-height: 290px; border-radius: 32px; }
-  .situation-card { padding: 26px 28px; }
+  .situation-card { padding: 26px 28px 28px; }
   .situation-number { font-size: 22px; line-height: 30px; }
   .situation-copy { padding-top: 70px; }
   .situation-card h3 { font-size: 24px; line-height: 32px; }
   .situation-card p { margin-top: 12px; font-size: 19px; line-height: 27px; }
   .start-card { padding: 28px; }
   .start-card h3 { max-width: 290px; font-size: 32px; line-height: 37px; }
-  .start-card p { margin-top: 20px; font-size: 19px; line-height: 27px; }
-  .start-card .button { margin-top: 28px; }
+  .start-card p { margin-top: 20px; margin-bottom: 28px; font-size: 19px; line-height: 27px; }
   .how, .principles, .benefits, .faq { padding-top: 76px; }
   .steps { margin-top: 32px; }
   .step-row > summary { grid-template-columns: 32px minmax(0, 1fr) 40px; min-height: 102px; gap: 12px; padding: 25px 10px; font-size: 20px; line-height: 28px; }
@@ -610,7 +613,7 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .hero-kitten-peeking { right: -12px; }
   .section-heading h2, .section-title, .final-cta-content h2 { font-size: 28px; line-height: 1.14; }
   .attention-callout h2 { font-size: 27px; line-height: 34px; }
-  .situation-card, .start-card { padding-inline: 24px; }
+  .situation-card, .start-card { padding-inline: 24px; padding-bottom: 24px; }
   .step-row > summary { font-size: 18px; line-height: 26px; gap: 8px; }
   .step-row[open] > summary { gap: 8px; padding-inline: 18px; font-size: 18px; line-height: 26px; }
   .step-answer { padding-inline: 20px; }

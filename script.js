@@ -78,14 +78,14 @@
   });
   window.matchMedia('(min-width: 901px)').addEventListener('change', closeMenu);
 
-  function setupCareSteps() {
-    const group = document.querySelector('.steps');
+  function setupExclusiveAccordion(groupSelector, rowSelector, bodySelector) {
+    const group = document.querySelector(groupSelector);
     if (!group) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const states = [...group.querySelectorAll(':scope > .step-row')].map(row => ({
+    const states = [...group.querySelectorAll(`:scope > ${rowSelector}`)].map(row => ({
       row,
       summary: row.querySelector(':scope > summary'),
-      body: row.querySelector(':scope > .step-answer'),
+      body: row.querySelector(`:scope > ${bodySelector}`),
       targetOpen: row.open,
       animation: null,
       resolve: null,
@@ -161,7 +161,9 @@
           if (!expanded || currentInteraction !== interaction || initialScrollIntent !== scrollIntent) return;
           // Closing an earlier panel can move the chosen heading above the viewport.
           const bounds = state.summary.getBoundingClientRect();
-          if (bounds.top < 24 || bounds.bottom > window.innerHeight - 24) {
+          const header = document.querySelector('.site-header');
+          const topClearance = Math.max(24, (header?.getBoundingClientRect().bottom || 0) + 16);
+          if (bounds.top < topClearance || bounds.bottom > window.innerHeight - 24) {
             state.summary.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
           }
         });
@@ -179,7 +181,8 @@
     reducedMotion.addEventListener('change', finishAnimations);
   }
 
-  setupCareSteps();
+  setupExclusiveAccordion('.steps', '.step-row', '.step-answer');
+  setupExclusiveAccordion('.faq-list', '.faq-item', '.faq-answer');
 
   function updateScrollLock() {
     document.body.classList.toggle('modal-open', signup.open || info.open);
