@@ -122,7 +122,10 @@ svg { display: block; max-width: 100%; }
 .journey-shell { padding-bottom: 233px; }
 .how { padding-top: 180px; }
 .steps { margin-top: 60px; }
-.step-row { border-bottom: 1px solid var(--line); }
+.step-row { border-bottom: 1px solid var(--line); transition: background-color .24s ease, border-radius .24s ease; }
+.step-row.is-animating { overflow: hidden; will-change: height; }
+.step-row > summary { scroll-margin-top: 24px; }
+.step-row > summary:focus-visible { outline-offset: -6px; border-radius: inherit; }
 summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 .step-row > summary { display: grid; grid-template-columns: 110px minmax(0, 1fr) 48px; align-items: center; gap: 10px; min-height: 120px; padding: 36px 42px 36px 40px; color: var(--blue); font: 400 30px/48px var(--heading); }
@@ -131,14 +134,13 @@ summary::-webkit-details-marker { display: none; }
 .expand-icon::before, .expand-icon::after { content: ""; position: absolute; top: 50%; left: 17px; width: 14px; height: 1.8px; border-radius: 2px; background: currentColor; }
 .expand-icon::after { transform: rotate(90deg); }
 details[open] > summary .expand-icon::after { transform: rotate(0); }
-.step-first[open] { overflow: hidden; border: 0; border-radius: 64px; background: var(--light); }
-.step-first[open] > summary { grid-template-columns: 100px minmax(0, 1fr) 48px; gap: 8px; min-height: 120px; padding: 43px 48px 29px 52px; font-size: 32px; }
-.step-first[open] .step-number { align-self: start; margin-top: 3px; }
-.step-first[open] .expand-icon, .faq-item[open] .expand-icon { background: var(--white); }
+.step-row[open] { overflow: hidden; border: 0; border-radius: 64px; background: var(--light); }
+.step-row[open] > summary { grid-template-columns: 100px minmax(0, 1fr) 48px; gap: 8px; min-height: 120px; padding: 43px 48px 29px 52px; font-size: 32px; }
+.step-row[open] .step-number { align-self: start; margin-top: 3px; }
+.step-row[open] .expand-icon, .faq-item[open] .expand-icon { background: var(--white); }
 .step-answer { padding: 0 52px 55px; }
 .step-answer > p { max-width: 1136px; font-size: 24px; line-height: 33px; }
-.step-row:not(.step-first) .step-answer { padding-top: 0; padding-left: 160px; }
-.observation-illustration { width: 696px; margin: 0 auto; }
+.observation-illustration { width: 696px; aspect-ratio: 1672 / 941; object-fit: contain; margin: 0 auto; }
 .section-action { display: flex; justify-content: center; margin-top: 60px; text-align: center; }
 .example { padding-top: 180px; padding-bottom: 120px; }
 .example .section-heading > p { max-width: 1240px; font-size: 24px; line-height: 36px; }
@@ -315,10 +317,9 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .start-card p { font-size: 22px; line-height: 31px; }
   .how, .principles, .benefits, .faq { padding-top: 130px; }
   .step-row > summary { grid-template-columns: 70px minmax(0, 1fr) 48px; padding-inline: 32px; font-size: 28px; line-height: 38px; }
-  .step-first[open] > summary { grid-template-columns: 70px minmax(0, 1fr) 48px; gap: 10px; padding-inline: 36px; }
+  .step-row[open] > summary { grid-template-columns: 70px minmax(0, 1fr) 48px; gap: 10px; padding-inline: 36px; font-size: 28px; line-height: 38px; }
   .step-answer { padding-inline: 36px; }
   .step-answer > p { font-size: 22px; line-height: 31px; }
-  .step-row:not(.step-first) .step-answer { padding-left: 112px; }
   .observation-illustration { width: 760px; margin-top: 20px; }
   .example { padding-top: 130px; }
   .evidence-card { padding: 30px 26px; border-radius: 38px; }
@@ -406,11 +407,10 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .step-number { font-size: 20px; line-height: 28px; }
   .expand-icon { width: 40px; height: 40px; flex-basis: 40px; }
   .expand-icon::before, .expand-icon::after { left: 13px; width: 14px; }
-  .step-first[open] { border-radius: 40px; }
-  .step-first[open] > summary { grid-template-columns: 48px minmax(0, 1fr) 40px; gap: 14px; min-height: 108px; padding: 28px 28px 0; }
+  .step-row[open] { border-radius: 40px; }
+  .step-row[open] > summary { grid-template-columns: 48px minmax(0, 1fr) 40px; gap: 14px; min-height: 108px; padding: 28px 28px 0; font-size: 23px; line-height: 31px; }
   .step-answer { padding: 20px 28px 24px; }
   .step-answer > p { font-size: 21px; line-height: 29px; }
-  .step-row:not(.step-first) .step-answer { padding-left: 84px; padding-right: 22px; }
   .observation-illustration { width: 100%; margin-top: 30px; }
   .section-action { margin-top: 40px; }
   .faq > .section-action { margin-top: 40px; }
@@ -505,11 +505,10 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .steps { margin-top: 32px; }
   .step-row > summary { grid-template-columns: 32px minmax(0, 1fr) 40px; min-height: 102px; gap: 12px; padding: 25px 10px; font-size: 20px; line-height: 28px; }
   .step-number { font-size: 17px; line-height: 26px; }
-  .step-first[open] { border-radius: 32px; }
-  .step-first[open] > summary { grid-template-columns: 32px minmax(0, 1fr) 40px; gap: 12px; min-height: 100px; padding: 26px 22px 0; }
+  .step-row[open] { border-radius: 32px; }
+  .step-row[open] > summary { grid-template-columns: 32px minmax(0, 1fr) 40px; gap: 12px; min-height: 100px; padding: 26px 22px 0; font-size: 20px; line-height: 28px; }
   .step-answer { padding: 20px 22px 24px; }
   .step-answer > p { font-size: 19px; line-height: 27px; }
-  .step-row:not(.step-first) .step-answer { padding-left: 54px; padding-right: 12px; }
   .observation-illustration { margin-top: 28px; }
   .section-action { margin-top: 32px; }
   .faq > .section-action { margin-top: 32px; }
@@ -600,7 +599,7 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .attention-callout h2 { font-size: 27px; line-height: 34px; }
   .situation-card, .start-card { padding-inline: 24px; }
   .step-row > summary { font-size: 18px; line-height: 26px; gap: 8px; }
-  .step-first[open] > summary { gap: 8px; padding-inline: 18px; }
+  .step-row[open] > summary { gap: 8px; padding-inline: 18px; font-size: 18px; line-height: 26px; }
   .step-answer { padding-inline: 20px; }
   .evidence-card, .benefit-card { padding: 25px; }
   .mock-brand { font-size: 17px; }

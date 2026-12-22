@@ -46,6 +46,109 @@
   });
   window.matchMedia('(min-width: 901px)').addEventListener('change', closeMenu);
 
+  function setupCareSteps() {
+    const group = document.querySelector('.steps');
+    if (!group) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const states = [...group.querySelectorAll(':scope > .step-row')].map(row => ({
+      row,
+      summary: row.querySelector(':scope > summary'),
+      body: row.querySelector(':scope > .step-answer'),
+      targetOpen: row.open,
+      animation: null,
+      resolve: null,
+    })).filter(state => state.summary && state.body);
+    let active = states.find(state => state.targetOpen) || null;
+    let interaction = 0;
+    let scrollIntent = 0;
+
+    states.forEach(state => {
+      state.targetOpen = state === active;
+      state.row.open = state.targetOpen;
+      state.body.inert = !state.targetOpen;
+    });
+
+    function settle(state) {
+      state.row.open = state.targetOpen;
+      state.body.inert = !state.targetOpen;
+      state.row.style.removeProperty('height');
+      state.row.classList.remove('is-animating');
+      state.animation = null;
+      state.resolve?.();
+      state.resolve = null;
+    }
+
+    function setExpanded(state, expanded) {
+      if (state.targetOpen === expanded && !state.animation && state.row.open === expanded) return Promise.resolve();
+      const startHeight = state.row.getBoundingClientRect().height;
+      if (state.animation) {
+        const previous = state.animation;
+        state.animation = null;
+        previous.onfinish = null;
+        previous.oncancel = null;
+        previous.cancel();
+        state.resolve?.();
+        state.resolve = null;
+      }
+      state.targetOpen = expanded;
+      state.body.inert = !expanded;
+      state.row.style.removeProperty('height');
+      state.row.open = expanded;
+      const endHeight = state.row.getBoundingClientRect().height;
+      if (reducedMotion.matches || typeof state.row.animate !== 'function' || Math.abs(endHeight - startHeight) < 1) {
+        settle(state);
+        return Promise.resolve();
+      }
+
+      // Keep the content rendered while closing; native details hides it at the end.
+      state.row.open = true;
+      state.row.style.height = `${endHeight}px`;
+      state.row.classList.add('is-animating');
+      return new Promise(resolve => {
+        state.resolve = resolve;
+        const animation = state.row.animate(
+          { height: [`${startHeight}px`, `${endHeight}px`] },
+          { duration: Math.min(360, Math.max(200, Math.abs(endHeight - startHeight) * .65)), easing: 'cubic-bezier(.2,.7,.2,1)' }
+        );
+        state.animation = animation;
+        animation.onfinish = () => { if (state.animation === animation) settle(state); };
+        animation.oncancel = () => { if (state.animation === animation) settle(state); };
+      });
+    }
+
+    states.forEach(state => {
+      state.summary.addEventListener('click', event => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        const expanded = !state.targetOpen;
+        const currentInteraction = ++interaction;
+        const initialScrollIntent = scrollIntent;
+        active = expanded ? state : null;
+        const changes = states.map(item => setExpanded(item, item === active));
+        Promise.all(changes).then(() => {
+          if (!expanded || currentInteraction !== interaction || initialScrollIntent !== scrollIntent) return;
+          // Closing an earlier panel can move the chosen heading above the viewport.
+          const bounds = state.summary.getBoundingClientRect();
+          if (bounds.top < 24 || bounds.bottom > window.innerHeight - 24) {
+            state.summary.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+          }
+        });
+      });
+    });
+
+    const noteScrollIntent = () => { scrollIntent += 1; };
+    window.addEventListener('wheel', noteScrollIntent, { passive: true });
+    window.addEventListener('touchstart', noteScrollIntent, { passive: true });
+    window.addEventListener('keydown', event => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) noteScrollIntent();
+    });
+    const finishAnimations = () => states.forEach(state => state.animation?.finish());
+    window.addEventListener('resize', finishAnimations, { passive: true });
+    reducedMotion.addEventListener('change', finishAnimations);
+  }
+
+  setupCareSteps();
+
   function updateScrollLock() {
     document.body.classList.toggle('modal-open', signup.open || info.open);
   }

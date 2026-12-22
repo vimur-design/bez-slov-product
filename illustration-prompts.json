@@ -1,0 +1,10 @@
+{
+  "mode": "built-in image_gen",
+  "reference": "assets/add-context-observation-v1.png",
+  "transparent_background": true,
+  "outputs": {
+    "step02": "assets/step-02-observations-v1.png",
+    "step03": "assets/step-03-organize-v1.png",
+    "step04": "assets/step-04-share-care-v1.png"
+  }
+}
