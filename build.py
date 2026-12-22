@@ -63,6 +63,7 @@ page = f'''<!doctype html>
  <link rel="preload" href="./assets/fonts/DaysOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
  <link rel="preload" href="./assets/fonts/Helvetica-Regular.otf" as="font" type="font/otf" crossorigin>
  <link rel="stylesheet" href="./styles.css?v={revision('styles.css')}">
+ <link rel="stylesheet" href="./motion.css?v={revision('motion.css')}">
  <script src="./config.js?v={revision('config.js')}" defer></script>
  <script src="./script.js?v={revision('script.js')}" defer></script>
 </head>

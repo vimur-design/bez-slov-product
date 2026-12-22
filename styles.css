@@ -215,10 +215,11 @@ details[open] > summary .expand-icon::after { transform: rotate(0); }
 .faq-item.is-animating { overflow: hidden; will-change: height; }
 .faq-item > summary { scroll-margin-top: 24px; }
 .faq-item > summary:focus-visible { outline-offset: -6px; border-radius: inherit; }
+/* Only the answer expands; keep the question and toggle in the same position. */
 .faq-item > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 120px; padding: 39px 47px 33px 53px; color: var(--blue); font: 400 30px/48px var(--heading); }
 .faq-item[open] { border: 0; border-radius: 48px; background: var(--cream); }
-.faq-item[open] > summary { min-height: 79px; padding-top: 35px; padding-bottom: 0; line-height: 40px; }
-.faq-answer { min-height: 149px; padding: 32px 53px 86px; }
+/* The stable question header already provides the space above the answer. */
+.faq-answer { min-height: 117px; padding: 0 53px 86px; }
 .faq-answer p { font-size: 24px; line-height: 31px; }
 .final-cta { position: relative; margin-top: 230px; padding-bottom: 152px; text-align: center; }
 .final-cta-content { position: relative; isolation: isolate; overflow: hidden; min-height: 572px; padding: 112px 70px; border-radius: 64px; background: var(--cream); }
@@ -467,8 +468,7 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .faq-list { margin-top: 40px; }
   .faq-item > summary { min-height: 112px; gap: 20px; padding: 28px; font-size: 24px; line-height: 33px; }
   .faq-item[open] { border-radius: 36px; }
-  .faq-item[open] > summary { padding-top: 28px; }
-  .faq-answer { min-height: 0; padding: 24px 28px 32px; }
+  .faq-answer { min-height: 0; padding: 0 28px 32px; }
   .faq-answer p { font-size: 21px; line-height: 29px; }
   .final-cta { margin-top: 100px; padding-bottom: 130px; }
   .final-cta-content { padding: 80px 36px; border-radius: 48px; }
@@ -570,8 +570,7 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .faq-list { margin-top: 32px; }
   .faq-item > summary { min-height: 108px; gap: 15px; padding: 25px 18px; font-size: 20px; line-height: 28px; }
   .faq-item[open] { border-radius: 28px; }
-  .faq-item[open] > summary { min-height: 0; padding-top: 28px; }
-  .faq-answer { padding: 22px 22px 28px; }
+  .faq-answer { padding: 0 22px 28px; }
   .faq-answer p { font-size: 19px; line-height: 27px; }
   .final-cta { margin-top: 80px; padding-bottom: 100px; }
   .final-cta-content { padding: 64px 24px; border-radius: 36px; }

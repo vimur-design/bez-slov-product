@@ -1,0 +1,52 @@
+/* Effects are opt-in through JavaScript; all content stays visible without it. */
+.motion-reveal {
+  transition: opacity 520ms ease, transform 520ms cubic-bezier(.2, .7, .2, 1),
+    translate 180ms ease, box-shadow 180ms ease;
+}
+.motion-pending {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.motion-instant {
+  transition: translate 180ms ease, box-shadow 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button {
+    transition: background-color 180ms ease, box-shadow 180ms ease,
+      transform 180ms ease, translate 180ms ease;
+  }
+  .button:not(:disabled):hover { translate: 0 -2px; }
+  .button:not(:disabled):active { translate: 0 0; }
+  .situation-card, .start-card, .evidence-card, .benefit-card {
+    transition: translate 180ms ease, box-shadow 180ms ease;
+  }
+  .motion-reveal:is(.situation-card, .start-card, .evidence-card, .benefit-card) {
+    transition: opacity 520ms ease, transform 520ms cubic-bezier(.2, .7, .2, 1),
+      translate 180ms ease, box-shadow 180ms ease;
+  }
+  .motion-instant:is(.situation-card, .start-card, .evidence-card, .benefit-card) {
+    transition: translate 180ms ease, box-shadow 180ms ease;
+  }
+  :is(.situation-card, .start-card, .evidence-card, .benefit-card):hover {
+    translate: 0 -3px;
+    box-shadow: 0 10px 24px rgb(44 100 132 / 8%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-reveal, .motion-pending {
+    opacity: 1;
+    transform: none;
+    translate: none;
+    transition: none;
+  }
+}
+@media print {
+  .motion-reveal, .motion-pending {
+    opacity: 1;
+    transform: none;
+    translate: none;
+    transition: none;
+  }
+}

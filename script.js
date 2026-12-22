@@ -184,6 +184,60 @@
   setupExclusiveAccordion('.steps', '.step-row', '.step-answer');
   setupExclusiveAccordion('.faq-list', '.faq-item', '.faq-answer');
 
+  function setupPageMotion() {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches || !('IntersectionObserver' in window)) return;
+    const pending = new Set();
+    let observer;
+    const reveal = (element, immediately = false) => {
+      if (immediately) element.classList.add('motion-instant');
+      element.classList.remove('motion-pending');
+      pending.delete(element);
+      observer?.unobserve(element);
+    };
+    const revealAll = () => {
+      pending.forEach(element => reveal(element, true));
+      observer?.disconnect();
+    };
+    const revealTarget = target => {
+      if (!target) return;
+      pending.forEach(element => {
+        if (element.contains(target) || target.contains(element)) reveal(element, true);
+      });
+    };
+    const revealHash = hash => {
+      try { revealTarget(document.getElementById(decodeURIComponent(hash.slice(1)))); }
+      catch { /* A malformed hash must not interrupt navigation. */ }
+    };
+    try {
+      observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0) reveal(entry.target);
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+      const selector = '.section-heading, .section-title, .situation-card, .start-card, .evidence-card, .benefit-card, .product-preview, .story-illustration, .hero-kitten';
+      document.querySelectorAll(selector).forEach(element => {
+        if (!element.closest('main') || element.closest('.steps, .faq-list, dialog, .site-header, .analytics-notice')) return;
+        if (element.getBoundingClientRect().bottom <= 0) return;
+        pending.add(element);
+        element.classList.add('motion-reveal', 'motion-pending');
+        observer.observe(element);
+      });
+      revealHash(window.location.hash);
+      document.addEventListener('focusin', event => revealTarget(event.target));
+      document.addEventListener('click', event => {
+        const anchor = event.target.closest('a[href^="#"]');
+        if (anchor) revealHash(anchor.getAttribute('href'));
+      }, true);
+      window.addEventListener('hashchange', () => revealHash(window.location.hash));
+      window.addEventListener('beforeprint', revealAll);
+      preference.addEventListener('change', event => { if (event.matches) revealAll(); });
+    } catch {
+      revealAll();
+    }
+  }
+  setupPageMotion();
+
   function updateScrollLock() {
     document.body.classList.toggle('modal-open', signup.open || info.open);
   }
