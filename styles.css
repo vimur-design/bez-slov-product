@@ -35,7 +35,7 @@
 *,
 *::before,
 *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 32px; }
+html { scroll-behavior: smooth; scroll-padding-top: 112px; }
 body { margin: 0; background: var(--cream); color: var(--brown); font: 400 24px/1.375 var(--body); -webkit-font-smoothing: antialiased; font-synthesis: none; }
 body.modal-open { overflow: hidden; }
 button, input, textarea { font: inherit; }
@@ -58,7 +58,7 @@ svg { display: block; max-width: 100%; }
 .skip-link { position: fixed; z-index: 100; top: 10px; left: 10px; padding: 12px 20px; border-radius: 20px; background: var(--white); color: var(--blue); font-size: 18px; transform: translateY(-160%); }
 .skip-link:focus { transform: translateY(0); }
 
-.site-header { position: relative; z-index: 20; display: flex; align-items: center; justify-content: space-between; min-height: 70px; margin-top: 20px; padding: 5px 28px; border-radius: 22px; background: var(--white); }
+.site-header { position: sticky; top: 20px; z-index: 20; display: flex; align-items: center; justify-content: space-between; min-height: 70px; margin-top: 20px; padding: 5px 28px; border-radius: 22px; background: var(--white); }
 .brand { display: inline-block; flex: 0 0 auto; color: var(--blue); font: 400 26px/39px var(--heading); white-space: nowrap; }
 .main-nav { display: flex; align-items: center; gap: 70px; font-size: 16px; line-height: 20px; }
 .main-nav > a { padding-block: 14px; }
@@ -233,22 +233,25 @@ details[open] > summary .expand-icon::after { transform: rotate(0); }
 
 dialog { color: var(--brown); font: 400 20px/1.4 var(--body); }
 dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); }
-.signup-dialog, .info-dialog { position: fixed; width: min(680px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 56px; overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 44px; background: var(--cream); box-shadow: 0 24px 100px rgb(28 45 50 / 18%); }
+.signup-dialog, .info-dialog { position: fixed; width: min(680px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 56px; overflow: auto; overscroll-behavior: contain; border: 0; outline: none; border-radius: 44px; background: var(--cream); box-shadow: 0 24px 100px rgb(28 45 50 / 18%); }
+.signup-dialog :focus-visible, .info-dialog :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 .signup-dialog { isolation: isolate; padding-top: 76px; }
 .signup-dialog::before { content: ""; position: absolute; z-index: -1; top: 0; right: 0; width: 100%; height: 130px; border-radius: 0 0 50% 50%; background: var(--pink); }
-.dialog-close { position: absolute; z-index: 5; top: 20px; right: 20px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--blue); }
-.dialog-close > span { display: block; margin-top: -3px; font: 400 34px/1 var(--body); }
+.dialog-close { position: absolute; z-index: 5; top: 20px; right: 20px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--white); color: var(--blue); }
+.dialog-close > span { position: relative; display: block; width: 16px; height: 16px; }
+.dialog-close > span::before, .dialog-close > span::after { content: ""; position: absolute; top: 50%; left: 50%; width: 20px; height: 2px; border-radius: 1px; background: currentColor; transform: translate(-50%, -50%) rotate(45deg); }
+.dialog-close > span::after { transform: translate(-50%, -50%) rotate(-45deg); }
 .dialog-close:hover { background: var(--light); }
-.signup-art { position: absolute; z-index: -1; top: -64px; right: 6px; width: 250px; pointer-events: none; }
 .dialog-kicker { margin-bottom: 28px; color: var(--blue); font: 400 20px/28px var(--heading); }
 .signup-dialog h2, .info-dialog h2 { color: var(--blue); font: 400 42px/1.12 var(--heading); }
 #signup-description, #signup-success-description { max-width: 470px; margin-top: 24px; font-size: 21px; line-height: 29px; }
 #signup-form { margin-top: 32px; }
 #signup-form > label { display: block; margin-bottom: 9px; color: var(--blue); font-size: 18px; line-height: 25px; }
-#signup-email { width: 100%; min-height: 62px; padding: 17px 22px; border: 1px solid #a1aaa9; border-radius: 22px; background: var(--white); color: var(--brown); font-size: 20px; line-height: 26px; }
+#signup-email { width: 100%; min-height: 62px; padding: 17px 22px; border: 1px solid #a1aaa9; outline: none; border-radius: 22px; background: var(--white); color: var(--brown); box-shadow: none; font-size: 20px; line-height: 26px; transition: border-color .18s ease, box-shadow .18s ease; }
 #signup-email::placeholder { color: #827b79; opacity: 1; }
 #signup-email:hover { border-color: var(--blue); }
-#signup-email[aria-invalid="true"] { border-color: var(--coral); box-shadow: 0 0 0 1px var(--coral); }
+#signup-email[aria-invalid="true"] { border-color: #a1aaa9; box-shadow: none; }
+#signup-email:focus, #signup-email:focus-visible { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgb(44 100 132 / 12%); }
 .signup-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .form-error { margin-top: 12px; color: #a7352e; font-size: 17px; line-height: 24px; }
 .form-error:empty { display: none; }
@@ -265,6 +268,10 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
 #info-content p + p, #info-content ul, #info-content ol { margin-top: 16px; }
 #info-content a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .noscript-note { position: fixed; z-index: 100; right: 16px; bottom: 16px; left: 16px; width: fit-content; max-width: 680px; margin-inline: auto; padding: 16px 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--cream); font-size: 16px; line-height: 23px; box-shadow: 0 8px 28px rgb(0 0 0 / 10%); }
+.analytics-notice { position: fixed; z-index: 40; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 20px; width: min(760px, calc(100vw - 40px)); padding: 18px 20px; border: 1px solid var(--light); border-radius: 22px; background: var(--cream); box-shadow: 0 8px 32px rgb(32 55 64 / 12%); }
+.analytics-notice p { min-width: 0; color: var(--brown); font-size: 16px; line-height: 23px; }
+.analytics-notice .button { flex: 0 0 auto; width: auto; min-height: 44px; padding: 10px 18px; border-radius: 14px; font-size: 16px; line-height: 24px; white-space: nowrap; }
+.analytics-notice .button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 1359px) {
@@ -369,9 +376,10 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
 }
 
 @media (max-width: 799px) {
+  html { scroll-padding-top: 96px; }
   :root { --gutter: 24px; }
   body { font-size: 20px; line-height: 1.4; }
-  .site-header { min-height: 68px; margin-top: 16px; padding: 12px 24px; }
+  .site-header { top: 12px; min-height: 68px; margin-top: 16px; padding: 12px 24px; }
   .brand { font-size: 27px; line-height: 34px; }
   .menu-toggle { display: flex; justify-content: center; flex-direction: column; gap: 7px; width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--cream); color: var(--blue); }
   .menu-toggle > span { width: 24px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .18s ease; }
@@ -578,7 +586,6 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .footer-bottom button { font-size: 18px; }
   .signup-dialog, .info-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 68px 28px 32px; border-radius: 32px; }
   .dialog-close { top: 14px; right: 14px; }
-  .signup-art { top: -52px; right: 4px; width: 220px; }
   .dialog-kicker { margin-bottom: 36px; font-size: 18px; }
   .signup-dialog h2 { font-size: 34px; }
   .info-dialog h2 { font-size: 29px; }
@@ -589,6 +596,8 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .signup-note { font-size: 14px; line-height: 21px; }
   .signup-success-view .button { width: 100%; }
   #info-content { font-size: 18px; line-height: 27px; }
+  .analytics-notice { right: 16px; bottom: 16px; left: 16px; align-items: flex-start; flex-direction: column; gap: 12px; width: auto; padding: 16px; }
+  .analytics-notice .button { align-self: flex-end; }
 }
 
 @media (max-width: 359px) {

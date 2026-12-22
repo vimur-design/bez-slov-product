@@ -18,6 +18,38 @@
   let requestId;
   let requestEmail;
 
+  function setupAnalytics() {
+    const counterId = Number(config.metrikaId);
+    if (!Number.isSafeInteger(counterId) || counterId <= 0) return;
+    const notice = document.querySelector('#analytics-notice');
+    const noticeKey = 'bez-slov:analytics-notice:v1';
+    let acknowledged = false;
+    try { acknowledged = localStorage.getItem(noticeKey) === 'seen'; } catch (_) { /* Storage is optional. */ }
+    if (notice) {
+      notice.hidden = acknowledged;
+      notice.querySelector('[data-dismiss-analytics]').addEventListener('click', () => {
+        notice.hidden = true;
+        try { localStorage.setItem(noticeKey, 'seen'); } catch (_) { /* Keep dismissal for this page view. */ }
+      });
+    }
+    window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
+    window.ym.l = window.ym.l || Date.now();
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + counterId;
+    document.head.appendChild(tag);
+    window.ym(counterId, 'init', {
+      clickmap: false,
+      trackLinks: false,
+      accurateTrackBounce: true,
+      webvisor: false,
+      ecommerce: false,
+      params: { project: 'bez-slov-product' }
+    });
+  }
+
+  setupAnalytics();
+
   function track(name, detail = {}) {
     document.dispatchEvent(new CustomEvent('bezslov:' + name, { detail }));
     if (config.metrikaId && typeof window.ym === 'function') {
@@ -153,9 +185,9 @@
     document.body.classList.toggle('modal-open', signup.open || info.open);
   }
 
-  function setError(message) {
+  function setError(message, invalidField = true) {
     error.textContent = message;
-    emailInput.setAttribute('aria-invalid', message ? 'true' : 'false');
+    emailInput.setAttribute('aria-invalid', message && invalidField ? 'true' : 'false');
   }
 
   document.querySelectorAll('[data-signup]').forEach(button => {
@@ -206,7 +238,8 @@
       paragraphs: [
         'Сохраняем адрес электронной почты, дату записи и технический номер заявки в закрытой Google-таблице команды «Без слов».',
         'Используем адрес для приглашения на тестирование и общения о нём. Не публикуем адреса и не используем их для рекламных рассылок.',
-        'Если передумаете участвовать, ответьте на приглашение с просьбой удалить адрес. Не вводите в эту форму сведения о здоровье или другие личные данные.'
+        'Если передумаете участвовать, ответьте на приглашение с просьбой удалить адрес. Не вводите в эту форму сведения о здоровье или другие личные данные.',
+        'Для статистики посещений и действий на сайте используем Яндекс Метрику. Адрес почты из формы в Метрику не передаём. Запись сеансов Вебвизора на этом лендинге отключена.'
       ]
     },
     support: {
@@ -329,7 +362,7 @@
     } catch (cause) {
       setError(cause.message === 'not_configured'
         ? 'Запись скоро откроется. Пожалуйста, попробуйте позже.'
-        : 'Не удалось подтвердить запись. Проверьте соединение и попробуйте ещё раз.');
+        : 'Не удалось подтвердить запись. Проверьте соединение и попробуйте ещё раз.', false);
       track('signup_error', { reason: cause.name === 'AbortError' ? 'timeout' : cause.message });
     } finally {
       submitting = false;
