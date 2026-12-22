@@ -1,10 +1,14 @@
 """Build the static landing from the copy checked against the current Figma frame."""
 import html
+import hashlib
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 copy = {row['id']: row['text'] for row in json.loads((ROOT / 'content-reference.json').read_text())}
+
+def revision(path):
+    return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12]
 
 def text(node):
     return html.escape(copy[node]).replace('\n', '<br class="desktop-br">\n')
@@ -58,9 +62,9 @@ page = f'''<!doctype html>
  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
  <link rel="preload" href="./assets/fonts/DaysOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
  <link rel="preload" href="./assets/fonts/Helvetica-Regular.otf" as="font" type="font/otf" crossorigin>
- <link rel="stylesheet" href="./styles.css">
- <script src="./config.js" defer></script>
- <script src="./script.js" defer></script>
+ <link rel="stylesheet" href="./styles.css?v={revision('styles.css')}">
+ <script src="./config.js?v={revision('config.js')}" defer></script>
+ <script src="./script.js?v={revision('script.js')}" defer></script>
 </head>
 <body>
  <a class="skip-link" href="#main">К содержанию</a>
