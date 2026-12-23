@@ -107,8 +107,15 @@ page = f'''<!doctype html>
    <section class="benefits container" aria-labelledby="benefits-title"><div class="section-heading"><h2 id="benefits-title">{text('557:937')}</h2><p>{text('557:938')}</p></div><div class="benefits-grid">{benefits}</div>
     <h3 class="examples-heading">{text('557:959')}</h3>
     <div class="product-previews">
-     <figure class="product-preview"><div class="preview-frame preview-care"><div class="mock-toolbar"><span class="mock-brand">БЕЗ СЛОВ</span><span>Белла</span></div><div class="mock-note"><h4>{text('557:965')}</h4><p>{text('557:966')}</p><span class="mock-button">{text('557:968')}</span></div></div><figcaption><h4>{text('557:980')}</h4><p>{text('557:982')}</p></figcaption></figure>
-     <figure class="product-preview"><div class="preview-frame preview-history"><h4>История Беллы</h4><ol class="mock-timeline"><li><span>Первая запись</span><strong>Ушла из комнаты</strong></li><li><span>Следующая запись</span><strong>Осталась на расстоянии</strong></li></ol></div><figcaption><h4>{text('557:981')}</h4><p>{text('557:983')}</p></figcaption></figure>
+     <figure class="product-preview"><div class="preview-frame preview-care"><div class="mock-toolbar"><span class="mock-brand">БЕЗ СЛОВ</span><span>Белла</span></div><div class="mock-note"><h4>{text('557:965')}</h4><p>{text('557:966')}</p>
+      <button type="button" class="mock-button" data-bella="care" aria-haspopup="dialog" aria-controls="bella-dialog">{text('557:968')}</button>
+     </div></div><figcaption><h4>{text('557:980')}</h4><p>{text('557:982')}</p></figcaption></figure>
+     <figure class="product-preview"><div class="preview-frame preview-history"><h4>История Беллы</h4>
+      <ol class="mock-timeline">
+       <li><button type="button" data-bella="first" aria-haspopup="dialog" aria-controls="bella-dialog"><span>Первая запись</span><strong>Ушла из комнаты</strong></button></li>
+       <li><button type="button" data-bella="next" aria-haspopup="dialog" aria-controls="bella-dialog"><span>Следующая запись</span><strong>Осталась на расстоянии</strong></button></li>
+      </ol>
+     </div><figcaption><h4>{text('557:981')}</h4><p>{text('557:983')}</p></figcaption></figure>
     </div><div class="section-action">{button()}</div>
    </section>
    <section class="faq container" id="faq" aria-labelledby="faq-title"><h2 class="section-title" id="faq-title">{text('557:986')}</h2><div class="faq-list">{faq_html}</div><div class="section-action">{button()}</div></section>
@@ -119,9 +126,45 @@ page = f'''<!doctype html>
  <dialog class="signup-dialog" id="signup-dialog" aria-labelledby="signup-title" aria-describedby="signup-description">
   <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть"><span aria-hidden="true"></span></button>
   <div class="signup-form-view" id="signup-form-view"><p class="dialog-kicker">БЕЗ СЛОВ</p><h2 id="signup-title">Встретимся<br>в дневнике</h2><p id="signup-description">Оставьте почту — пригласим вас на тестирование «Без слов».</p>
-   <form id="signup-form" class="ym-disable-keys" novalidate><label for="signup-email">Ваша почта</label><input id="signup-email" class="ym-disable-keys" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.ru" maxlength="254" required aria-describedby="signup-error signup-note"><div class="signup-honeypot" aria-hidden="true"><label for="signup-website">Ваш сайт</label><input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off"></div><p class="form-error" id="signup-error" role="alert"></p><button class="button signup-submit" type="submit"><span>Записаться на тестирование</span><span class="button-spinner" aria-hidden="true"></span></button><p class="signup-note" id="signup-note">Используем почту только для связи о тестировании. <button type="button" data-info="privacy">Как обрабатываем данные</button></p></form>
+   <form id="signup-form" class="ym-disable-keys" novalidate><label for="signup-email">Ваша почта</label><input id="signup-email" class="ym-disable-keys" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.ru" maxlength="254" required aria-describedby="signup-error signup-note"><div class="signup-honeypot" aria-hidden="true"><label for="signup-website">Ваш сайт</label><input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off"></div><p class="form-error" id="signup-error" role="alert"></p><button class="button signup-submit" type="submit"><span>Записаться на тестирование</span><span class="button-spinner" aria-hidden="true"></span></button><p class="signup-note" id="signup-note"><span>Используем почту только для связи о тестировании.</span> <button type="button" data-info="privacy">Как обрабатываем данные</button></p></form>
   </div>
-  <div class="signup-success-view" id="signup-success-view" hidden><p class="dialog-kicker">ДО СКОРОЙ ВСТРЕЧИ</p><h2>Теперь<br>мы на связи</h2><p id="signup-success-description" role="status">Вы в списке участников. Напишем, когда можно будет попробовать дневник.</p><button class="button" type="button" data-close-dialog>Понятно</button></div>
+  <div class="signup-success-view" id="signup-success-view" hidden><p class="dialog-kicker">БЕЗ СЛОВ</p><h2 id="signup-success-title">Спасибо за интерес!</h2><p id="signup-success-description" role="status">Скоро свяжемся с вами по почте и расскажем, как попробовать дневник «Без слов».</p><button class="button" type="button" data-close-dialog>Понятно</button></div>
+ </dialog>
+ <dialog class="info-dialog bella-dialog" id="bella-dialog" aria-labelledby="bella-care-title">
+  <button class="dialog-close" type="button" aria-label="Закрыть"><span aria-hidden="true"></span></button>
+  <article id="bella-care" hidden>
+   <p class="bella-label">Пример памятки для близких</p>
+   <h2 id="bella-care-title" tabindex="-1">В гостях у Беллы</h2>
+   <h3>Когда придете</h3>
+   <p>Белла часто прячется под креслом. Оставьте дверь в спальню открытой, чтобы она могла уйти в тихое место.</p>
+   <h3>Как познакомиться</h3>
+   <p>Сядьте на диван и дайте ей время. Не подходите к креслу и не берите Беллу на руки. Если захочет, она сама подойдет.</p>
+   <h3>Перед уходом</h3>
+   <p>Проверьте, есть ли вода в миске на кухне. Напишите мне, выходила ли Белла из укрытия.</p>
+   <button type="button" class="button" data-bella="first">Посмотреть историю Беллы</button>
+  </article>
+  <article id="bella-first" hidden>
+   <p class="bella-label">История Беллы · 12 мая</p>
+   <h2 id="bella-first-title" tabindex="-1">Ушла из комнаты</h2>
+   <h3>Что случилось</h3>
+   <p>Вечером к нам пришел друг. Белла спала на подоконнике, а когда услышала его голос, спрыгнула и спряталась под креслом.</p>
+   <h3>Что мы сделали</h3>
+   <p>Я показала другу, где она прячется. Он подошел к креслу и протянул руку.</p>
+   <h3>Как отреагировала Белла</h3>
+   <p>Она сразу ушла в спальню. Вернулась на подоконник, только когда друг ушел.</p>
+   <button type="button" class="button" data-bella="next">Следующая запись</button>
+  </article>
+  <article id="bella-next" hidden>
+   <p class="bella-label">История Беллы · 19 мая</p>
+   <h2 id="bella-next-title" tabindex="-1">Осталась на расстоянии</h2>
+   <h3>Что случилось</h3>
+   <p>Через неделю тот же друг снова зашел на чай. Белла выглянула из-за кресла.</p>
+   <h3>Что мы сделали</h3>
+   <p>В этот раз я попросила его не подходить к Белле. Мы сели на диван и продолжили разговаривать.</p>
+   <h3>Как отреагировала Белла</h3>
+   <p>Минут через десять она вышла и легла на подоконник. К нам не подошла, но весь вечер провела в комнате.</p>
+   <button type="button" class="button" data-bella="first">Первая запись</button>
+  </article>
  </dialog>
  <dialog class="info-dialog" id="info-dialog" aria-labelledby="info-title"><button class="dialog-close" type="button" data-close-info aria-label="Закрыть"><span aria-hidden="true"></span></button><h2 id="info-title"></h2><div id="info-content"></div></dialog>
  <aside class="analytics-notice" id="analytics-notice" aria-label="Статистика посещений" hidden><p>Мы используем Яндекс Метрику, чтобы понимать, как пользуются сайтом, и улучшать его.</p><button class="button button-small" type="button" data-dismiss-analytics>Понятно</button></aside>

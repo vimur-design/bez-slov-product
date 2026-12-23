@@ -6,6 +6,8 @@
   const menuButton = document.querySelector('.menu-toggle');
   const signup = document.querySelector('#signup-dialog');
   const info = document.querySelector('#info-dialog');
+  const bella = document.querySelector('#bella-dialog');
+  const signupEnabled = Boolean(config.signupEndpoint);
   const form = document.querySelector('#signup-form');
   const emailInput = document.querySelector('#signup-email');
   const error = document.querySelector('#signup-error');
@@ -239,8 +241,24 @@
   setupPageMotion();
 
   function updateScrollLock() {
-    document.body.classList.toggle('modal-open', signup.open || info.open);
+    document.body.classList.toggle('modal-open', signup.open || info.open || bella.open);
   }
+
+  document.querySelectorAll('[data-bella]').forEach(button => {
+    button.addEventListener('click', () => {
+      const id = 'bella-' + button.dataset.bella;
+      bella.querySelectorAll('article').forEach(panel => {
+        panel.hidden = panel.id !== id;
+      });
+      bella.setAttribute('aria-labelledby', id + '-title');
+      if (!bella.open) bella.showModal();
+      updateScrollLock();
+      bella.scrollTop = 0;
+      bella.querySelector('article:not([hidden]) h2').focus({ preventScroll: true });
+    });
+  });
+  bella.querySelector('.dialog-close').addEventListener('click', () => bella.close());
+  bella.addEventListener('close', updateScrollLock);
 
   function setError(message, invalidField = true) {
     error.textContent = message;
@@ -266,7 +284,7 @@
     updateScrollLock();
     signupTrigger?.focus({ preventScroll: true });
   });
-  for (const dialog of [signup, info]) {
+  for (const dialog of [signup, info, bella]) {
     dialog.addEventListener('click', event => {
       if (event.target !== dialog) return;
       const rect = dialog.getBoundingClientRect();
@@ -306,6 +324,16 @@
       ]
     }
   };
+
+  if (!signupEnabled) {
+    document.querySelector('#signup-description').textContent = 'Оставьте почту, если хотите попробовать дневник «Без слов» в числе первых.';
+    document.querySelector('#signup-note span').textContent = 'Мы не передаем почту в Яндекс Метрику.';
+    document.querySelector('#signup-success-description').textContent = 'Скоро расскажем, как попробовать дневник «Без слов». До встречи!';
+    information.privacy.paragraphs = [
+      'Почта нужна только для проверки формата адреса в браузере. После нажатия на кнопку мы очищаем поле. Сам адрес никуда не отправляется.',
+      'В Яндекс Метрике мы видим посещения и нажатия на кнопки. Введенную почту в статистику не передаем.'
+    ];
+  }
 
   document.querySelectorAll('[data-info]').forEach(button => {
     button.addEventListener('click', () => {
@@ -382,6 +410,18 @@
     }
   }
 
+  function showThanks() {
+    submitted = true;
+    form.reset();
+    requestEmail = requestId = undefined;
+    formView.hidden = true;
+    successView.hidden = false;
+    signup.setAttribute('aria-labelledby', 'signup-success-title');
+    signup.setAttribute('aria-describedby', 'signup-success-description');
+    signup.scrollTop = 0;
+    if (signup.open) successView.querySelector('button').focus({ preventScroll: true });
+  }
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submitting || submitted) return;
@@ -391,6 +431,11 @@
       setError('Проверьте адрес: например, name@example.ru.'); emailInput.focus(); return;
     }
     setError('');
+    if (!signupEnabled) {
+      showThanks();
+      track('signup_interest');
+      return;
+    }
     submitting = true;
     form.classList.add('is-submitting');
     submit.disabled = true;
@@ -407,14 +452,7 @@
         source: 'product-landing',
         privacyVersion: config.privacyVersion || '2026-12-22'
       });
-      submitted = true;
-      formView.hidden = true;
-      successView.hidden = false;
-      signup.setAttribute('aria-labelledby', 'signup-success-title');
-      successView.querySelector('h2').id = 'signup-success-title';
-      signup.setAttribute('aria-describedby', 'signup-success-description');
-      successView.querySelector('button').focus();
-      emailInput.value = '';
+      showThanks();
       track('signup_saved');
     } catch (cause) {
       setError(cause.message === 'not_configured'

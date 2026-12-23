@@ -185,6 +185,11 @@ details[open] > summary .expand-icon::after { transform: rotate(0); }
 .examples-heading { margin-top: 180px; color: var(--blue); font-size: 64px; line-height: 64px; text-align: center; }
 .product-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 60px; }
 .product-preview { min-width: 0; }
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 800px) {
+    .product-preview { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+  }
+}
 .preview-frame { position: relative; isolation: isolate; min-height: 350px; padding: 51px 59px 54px; overflow: hidden; border-radius: 48px; }
 .preview-frame::before { content: ""; position: absolute; z-index: -1; inset: 28px 31px; border-radius: 24px; background: var(--white); }
 .preview-care { background: var(--cream); }
@@ -193,15 +198,19 @@ details[open] > summary .expand-icon::after { transform: rotate(0); }
 .mock-note { margin-top: 20px; }
 .mock-note h4 { color: var(--blue); font-size: 25px; line-height: 39px; }
 .mock-note p { margin-top: 13px; font-size: 20px; line-height: 29.5px; }
-.mock-button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; margin-top: 32px; padding: 7.5px 17px; border-radius: 13px; background: var(--blue); color: var(--white); font-size: 16px; line-height: 25px; }
+.mock-button { display: block; min-height: 40px; margin-top: 32px; padding: 7.5px 17px; border-radius: 13px; background: var(--blue); color: var(--white); font-size: 16px; line-height: 25px; transition: background-color .18s; }
+.mock-button:hover { background: #22536e; }
 .preview-history { background: var(--light); }
 .preview-history > h4 { color: var(--blue); font-size: 23px; line-height: 36px; }
 .mock-timeline { display: grid; gap: 16px; margin: 19px 0 0; padding: 0; list-style: none; }
-.mock-timeline li { position: relative; min-height: 78px; padding: 15px 12px 4px 59px; border-radius: 16px; background: var(--cream); }
-.mock-timeline li + li { background: var(--light); }
-.mock-timeline li::before { content: ""; position: absolute; top: 25px; left: 19px; width: 20px; height: 20px; border-radius: 50%; background: var(--pink); }
-.mock-timeline li + li::before { background: var(--blue); }
-.mock-timeline li > span { display: block; color: var(--blue); font-size: 16px; line-height: 25px; }
+.mock-timeline button { position: relative; display: block; width: 100%; padding: 14px 42px 14px 59px; text-align: left; border-radius: 16px; background: var(--cream); transition: box-shadow .18s; }
+.mock-timeline li + li button { background: var(--light); }
+.mock-timeline button::before { content: ""; position: absolute; top: 50%; left: 19px; width: 20px; height: 20px; transform: translateY(-50%); border-radius: 50%; background: var(--pink); }
+.mock-timeline li + li button::before { background: var(--blue); }
+.mock-timeline button::after { content: ""; position: absolute; top: 50%; right: 22px; width: 10px; height: 10px; border: solid var(--blue); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+.mock-timeline button:hover { box-shadow: inset 0 0 0 2px rgb(44 100 132 / 35%); }
+.product-preview button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.mock-timeline span { display: block; color: var(--blue); font-size: 16px; line-height: 25px; }
 .mock-timeline strong { display: block; margin-top: 3px; font-size: 20px; line-height: 31px; }
 .product-preview figcaption { margin-top: 28px; }
 .product-preview figcaption h4 { color: var(--blue); font-size: 32px; line-height: 40px; }
@@ -273,6 +282,17 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
 .signup-success-view .button { margin-top: 32px; }
 .info-dialog { width: min(760px, calc(100vw - 32px)); }
 .info-dialog h2 { max-width: 590px; padding-right: 14px; font-size: 34px; }
+.bella-dialog { width: min(680px, calc(100vw - 32px)); padding: 18px; border-radius: 40px; background: var(--light); }
+.bella-dialog article { padding: 32px 36px 36px; background: var(--white); border-radius: 26px; font-size: 18px; line-height: 1.45; }
+.bella-dialog .dialog-close { top: 32px; right: 32px; background: var(--cream); }
+.bella-dialog .dialog-close:hover { background: var(--light); }
+.bella-label { display: flex; align-items: center; gap: 12px; padding-right: 46px; color: var(--blue); font-size: 17px; }
+.bella-label::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--blue); }
+#bella-first .bella-label::before { background: var(--pink); }
+.bella-dialog h2 { margin-top: 18px; padding: 0 0 20px; border-bottom: 1px solid var(--line); text-wrap: balance; }
+.bella-dialog h2:focus { outline: none; }
+.bella-dialog h3 { color: var(--blue); font-size: 19px; line-height: 1.25; margin: 20px 0 5px; }
+.bella-dialog .button { min-height: 48px; margin-top: 26px; padding: 13px 22px; border-radius: 15px; }
 #info-content { margin-top: 28px; }
 #info-content p + p, #info-content ul, #info-content ol { margin-top: 16px; }
 #info-content a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
@@ -302,7 +322,7 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .benefit-card { padding-inline: 22px; }
   .benefit-card h3 { font-size: 22px; }
   .benefit-card p { font-size: 18px; line-height: 25px; }
-  .preview-frame { padding-inline: 38px; }
+  .preview-frame { padding-inline: 50px; }
   .mock-note h4 { font-size: 26px; }
   .mock-note p { font-size: 20px; }
   .mock-timeline strong { font-size: 22px; }
@@ -359,16 +379,18 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .benefit-card h3 { margin-top: 24px; font-size: 25px; line-height: 33px; }
   .benefit-card p { min-height: 0; margin-top: 12px; font-size: 22px; line-height: 29px; }
   .examples-heading { margin-top: 130px; font-size: 42px; line-height: 52px; }
-  .preview-frame { min-height: 338px; padding: 36px 30px; }
+  .preview-frame { min-height: 338px; padding: 36px 34px; }
+  .preview-frame::before { inset: 16px; }
   .mock-toolbar { font-size: 18px; }
   .mock-brand { font-size: 20px; }
   .mock-note h4 { font-size: 23px; line-height: 31px; }
   .mock-note p { font-size: 20px; line-height: 27px; }
   .mock-timeline { margin-top: 24px; }
-  .mock-timeline li { padding-left: 42px; }
-  .mock-timeline li::before { left: 13px; width: 16px; height: 16px; }
+  .mock-timeline button { padding-inline: 42px 32px; }
+  .mock-timeline button::before { left: 13px; width: 16px; height: 16px; }
+  .mock-timeline button::after { right: 16px; }
   .mock-timeline strong { font-size: 20px; line-height: 27px; }
-  .mock-timeline li > span { font-size: 18px; }
+  .mock-timeline span { font-size: 18px; }
   .preview-history > h4 { font-size: 25px; line-height: 33px; }
   .product-preview figcaption h4 { font-size: 28px; }
   .product-preview figcaption p { font-size: 22px; line-height: 30px; }
@@ -463,7 +485,7 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .preview-history > h4 { font-size: 28px; line-height: 36px; }
   .mock-timeline { padding-left: 0; }
   .mock-timeline strong { font-size: 24px; line-height: 31px; }
-  .mock-timeline li > span { font-size: 20px; }
+  .mock-timeline span { font-size: 20px; }
   .product-preview figcaption { margin-top: 28px; }
   .faq-list { margin-top: 40px; }
   .faq-item > summary { min-height: 112px; gap: 20px; padding: 28px; font-size: 24px; line-height: 33px; }
@@ -560,9 +582,10 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .mock-button { margin-top: 24px; font-size: 17px; line-height: 24px; }
   .preview-history > h4 { font-size: 25px; line-height: 33px; }
   .mock-timeline { margin-top: 24px; padding-left: 0; }
-  .mock-timeline li { padding: 18px 12px 18px 37px; }
-  .mock-timeline li::before { left: 12px; top: 23px; width: 14px; height: 14px; }
-  .mock-timeline li > span { font-size: 18px; line-height: 25px; }
+  .mock-timeline button { padding: 16px 28px 16px 37px; }
+  .mock-timeline button::before { left: 12px; width: 14px; height: 14px; }
+  .mock-timeline button::after { right: 14px; width: 8px; height: 8px; }
+  .mock-timeline span { font-size: 18px; line-height: 25px; }
   .mock-timeline strong { font-size: 21px; line-height: 28px; }
   .product-preview figcaption { padding-inline: 4px; margin-top: 24px; }
   .product-preview figcaption h4 { font-size: 27px; line-height: 35px; }
@@ -586,6 +609,14 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .footer-bottom { grid-template-columns: 1fr; gap: 18px; margin-top: 44px; font-size: 16px; line-height: 24px; }
   .footer-bottom button { font-size: 18px; }
   .signup-dialog, .info-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 68px 28px 32px; border-radius: 32px; }
+  .info-dialog.bella-dialog { padding: 10px; }
+  .bella-dialog article { padding: 24px 18px; border-radius: 22px; font-size: 16px; }
+  .bella-dialog .dialog-close { top: 22px; right: 20px; }
+  .bella-label { font-size: 15px; gap: 8px; }
+  .bella-label::before { width: 12px; height: 12px; }
+  .bella-dialog h3 { font-size: 17px; margin-top: 16px; }
+  .bella-dialog .button { width: 100%; padding-inline: 12px; font-size: 16px; }
+  .info-dialog.bella-dialog h2 { font-size: clamp(24px, 6.5vw, 29px); padding-bottom: 16px; }
   .dialog-close { top: 14px; right: 14px; }
   .dialog-kicker { margin-bottom: 36px; font-size: 18px; }
   .signup-dialog h2 { font-size: 34px; }
