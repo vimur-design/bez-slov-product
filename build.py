@@ -13,8 +13,11 @@ def revision(path):
 def text(node):
     return html.escape(copy[node]).replace('\n', '<br class="desktop-br">\n')
 
-def button(label='Создать дневник', style='', extra=''):
-    return f'<button class="button {style}" type="button" data-signup {extra}><span>{html.escape(label)}</span></button>'
+CREATE_DIARY = 'Создать дневник'
+
+def button(label=CREATE_DIARY, style='', extra=''):
+    signup = 'data-signup="create-diary"' if label == CREATE_DIARY else 'data-signup'
+    return f'<button class="button {style}" type="button" {signup} {extra}><span>{html.escape(label)}</span></button>'
 
 situations = ''.join(f'''<article class="situation-card">
   <span class="eyebrow situation-number">0{i + 1}</span>

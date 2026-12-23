@@ -268,6 +268,7 @@
   document.querySelectorAll('[data-signup]').forEach(button => {
     button.addEventListener('click', () => {
       signupTrigger = button;
+      if (button.dataset.signup === 'create-diary') track('create_diary_click');
       closeMenu();
       signup.showModal();
       updateScrollLock();
