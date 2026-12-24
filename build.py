@@ -151,7 +151,7 @@ page = f'''<!doctype html>
  </div></footer>
  <dialog class="signup-dialog" id="signup-dialog" aria-labelledby="signup-title" aria-describedby="signup-description">
   <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть"><span aria-hidden="true"></span></button>
-  <div class="signup-form-view" id="signup-form-view"><p class="dialog-kicker">БЕЗ&nbsp;СЛОВ</p><h2 id="signup-title">Встретимся<br>в&nbsp;дневнике</h2><p id="signup-description">Оставьте почту&nbsp;— пригласим вас на&nbsp;тестирование «Без&nbsp;слов».</p>
+  <div class="signup-form-view" id="signup-form-view"><p class="dialog-kicker">БЕЗ&nbsp;СЛОВ</p><h2 id="signup-title">Встретимся<br>в&nbsp;дневнике</h2><p id="signup-description">Хотите попробовать «Без&nbsp;слов» в&nbsp;числе первых? Укажите свою электронную почту.</p>
    <form id="signup-form" class="ym-disable-keys" method="dialog" novalidate>
     <label for="signup-email">Ваша почта</label>
     <input id="signup-email" class="ym-disable-keys" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.ru" maxlength="254" required aria-describedby="signup-error signup-note">

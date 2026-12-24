@@ -392,7 +392,6 @@
   };
 
   if (!signupEnabled) {
-    document.querySelector('#signup-description').textContent = 'Это демоформа. Мы проверим формат адреса в\u00a0вашем браузере и\u00a0сразу очистим поле.';
     document.querySelector('#signup-note span').textContent = 'Почта не\u00a0сохраняется.';
     submit.querySelector('span').textContent = 'Завершить заполнение';
     document.querySelector('#signup-success-description').textContent = 'Вы заполнили демоформу. Мы очистили поле и\u00a0не\u00a0сохранили адрес.';
