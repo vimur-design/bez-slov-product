@@ -252,6 +252,9 @@ details[open] > summary .expand-icon::after { transform: rotate(0); }
 .footer-nav a, .footer-nav button, .footer-bottom button { padding: 0; background: transparent; font-size: 20px; line-height: 31px; text-align: left; }
 .footer-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 86px; color: var(--muted); font-size: 16px; line-height: 25px; }
 .footer-bottom button { color: var(--blue); font-size: 18px; line-height: 24px; }
+.footer-privacy { display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: start; gap: 10px 24px; margin-top: 24px; border-top: 1px solid #cfc8bb; padding-top: 18px; color: var(--blue); font-size: 17px; line-height: 24px; }
+.footer-privacy > * { background: none; padding: 6px 0; text-align: left; }
+.footer-privacy > :hover, .policy-back:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 dialog { color: var(--brown); font: 400 20px/1.4 var(--body); }
 dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); }
@@ -275,6 +278,12 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
 #signup-email[aria-invalid="true"] { border-color: #a1aaa9; box-shadow: none; }
 #signup-email:focus, #signup-email:focus-visible { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgb(44 100 132 / 12%); }
 .signup-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.signup-consent { display: flex; align-items: flex-start; gap: 12px; margin-top: 20px; font-size: 17px; line-height: 24px; }
+.signup-consent label { cursor: pointer; }
+#signup-consent { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--blue); cursor: pointer; }
+#signup-consent[aria-invalid="true"] { outline: 2px solid #a7352e; outline-offset: 2px; }
+.signup-consent a, .analytics-notice a, .policy-content a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.signup-consent a:hover, .analytics-notice a:hover, .policy-content a:hover { text-decoration-thickness: 2px; }
 .form-error { margin-top: 12px; color: #a7352e; font-size: 17px; line-height: 24px; }
 .form-error:empty { display: none; }
 .signup-submit { width: 100%; margin-top: 20px; padding-inline: 22px; }
@@ -301,10 +310,44 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
 #info-content p + p, #info-content ul, #info-content ol { margin-top: 16px; }
 #info-content a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .noscript-note { position: fixed; z-index: 100; right: 16px; bottom: 16px; left: 16px; width: fit-content; max-width: 680px; margin-inline: auto; padding: 16px 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--cream); font-size: 16px; line-height: 23px; box-shadow: 0 8px 28px rgb(0 0 0 / 10%); }
-.analytics-notice { position: fixed; z-index: 40; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 20px; width: min(760px, calc(100vw - 40px)); padding: 18px 20px; border: 1px solid var(--light); border-radius: 22px; background: var(--cream); box-shadow: 0 8px 32px rgb(32 55 64 / 12%); }
+.analytics-notice { position: fixed; z-index: 40; left: 20px; bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 20px; width: min(804px, calc(100% - 40px)); max-height: 70dvh; overflow-y: auto; padding: 18px 20px; border: 1px solid var(--light); border-radius: 24px; background: var(--white); box-shadow: 0 8px 32px rgb(32 55 64 / 16%); }
 .analytics-notice p { min-width: 0; color: var(--brown); font-size: 16px; line-height: 23px; }
-.analytics-notice .button { flex: 0 0 auto; width: auto; min-height: 44px; padding: 10px 18px; border-radius: 14px; font-size: 16px; line-height: 24px; white-space: nowrap; }
+.cookie-actions { display: grid; grid-template-columns: 1fr 1fr; flex: none; gap: 8px; }
+.analytics-notice .button { min-height: 44px; padding: 10px 16px; border-radius: 14px; font-size: 16px; line-height: 24px; }
+.analytics-notice .button-light { background: var(--light); color: #214d67; }
+.analytics-notice .button-light:hover { background: #b5d6ee; }
+.analytics-notice [aria-pressed="true"] { outline: 2px solid var(--blue); outline-offset: 2px; }
 .analytics-notice .button:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+body:has(.analytics-notice:not([hidden])) .site-footer { padding-bottom: 176px; }
+
+.policy-page { --container: 960px; padding-block: 20px 44px; }
+.policy-header, .policy-end { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--blue); font-size: 17px; }
+.policy-header { background: var(--white); padding: 14px 26px; border-radius: 22px; }
+.policy-hero { position: relative; isolation: isolate; overflow: hidden; margin-block: 24px 16px; padding: 48px; border-radius: 48px; background: var(--blue); color: var(--cream); }
+.policy-hero h1 { font-size: clamp(28px, 4.3vw, 42px); line-height: 1.15; }
+.policy-hero p { margin-top: 16px; color: var(--light); font-size: 16px; }
+.policy-hero img { position: absolute; z-index: -1; width: 28%; right: -1%; bottom: -10%; }
+.policy-content { padding: 12px 48px; border-radius: 44px; background: var(--white); font-size: 19px; line-height: 1.5; }
+.policy-content section { padding-block: 32px; }
+.policy-content section + section { border-top: 1px solid var(--line); }
+.policy-content h2 { color: var(--blue); font-size: 26px; line-height: 1.24; text-wrap: balance; }
+.policy-content p { margin-top: 12px; }
+.policy-end { margin-top: 26px; }
+@media (max-width: 739px) {
+  .analytics-notice { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; flex-direction: column; align-items: stretch; gap: 12px; width: auto; padding: 16px; }
+  .analytics-notice p { font-size: 15px; line-height: 21px; }
+  .analytics-notice .button { padding-inline: 8px; }
+  body:has(.analytics-notice:not([hidden])) .site-footer { padding-bottom: 235px; }
+  .policy-header { padding: 14px 16px; font-size: 15px; }
+  .policy-header .brand { font-size: 19px; line-height: 28px; }
+  .policy-hero { padding: 26px 18px; border-radius: 28px; margin-block: 16px 12px; }
+  .policy-hero h1 { font-size: clamp(18px, 5.55vw, 30px); }
+  .policy-hero p { font-size: 14px; }
+  .policy-hero img { display: none; }
+  .policy-content { padding: 4px 20px; font-size: 17px; line-height: 1.45; border-radius: 28px; }
+  .policy-content section { padding-block: 22px; }
+  .policy-content h2 { font-size: 21px; }
+}
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 1359px) {
@@ -520,6 +563,7 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .footer-nav a, .footer-nav button { font-size: 20px; line-height: 28px; }
   .footer-bottom { margin-top: 60px; font-size: 17px; }
   .footer-bottom button { font-size: 18px; }
+  .footer-privacy { grid-template-columns: 1fr; font-size: 16px; }
 }
 
 @media (max-width: 599px) {
@@ -640,8 +684,8 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .signup-note { font-size: 14px; line-height: 21px; }
   .signup-success-view .button { width: 100%; }
   #info-content { font-size: 18px; line-height: 27px; }
-  .analytics-notice { right: 16px; bottom: 16px; left: 16px; align-items: flex-start; flex-direction: column; gap: 12px; width: auto; padding: 16px; }
-  .analytics-notice .button { align-self: flex-end; }
+  .signup-consent { gap: 10px; font-size: 16px; line-height: 22px; }
+  .form-error { font-size: 16px; line-height: 22px; }
 }
 
 @media (max-width: 359px) {
@@ -656,6 +700,17 @@ dialog::backdrop { background: rgb(32 55 64 / 50%); backdrop-filter: blur(5px); 
   .signup-dialog, .info-dialog { padding-inline: 22px; }
   .signup-dialog h2 { font-size: 30px; }
   .signup-submit { font-size: 16px; }
+}
+
+@media (max-height: 730px) {
+  .signup-dialog { padding-block: 24px; }
+  .signup-dialog::before { height: 70px; }
+  .signup-dialog .dialog-kicker { margin-bottom: 28px; }
+  .signup-dialog h2 { font-size: 27px; }
+  #signup-description, #signup-success-description { margin-top: 12px; font-size: 17px; line-height: 23px; }
+  #signup-form, .signup-consent, .signup-submit, .signup-note { margin-top: 14px; }
+  #signup-email { min-height: 50px; padding-block: 11px; }
+  .signup-consent { font-size: 15px; line-height: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

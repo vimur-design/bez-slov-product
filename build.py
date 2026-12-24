@@ -138,11 +138,33 @@ page = f'''<!doctype html>
    <section class="final-cta" aria-labelledby="final-title"><div class="container final-cta-content"><h2 id="final-title">{text('557:1004')}</h2><p>{text('557:1005')}</p>{button()}</div></section>
   </div>
  </main>
- <footer class="site-footer"><div class="container"><div class="footer-main"><div><a class="brand footer-brand" href="#top">БЕЗ&nbsp;СЛОВ</a><p class="footer-tagline">{text('557:1009')}</p></div><nav class="footer-nav" aria-label="Социальные сети проекта"><a href="https://dzen.ru/id/6ad60bcfd802a47910292e13" target="_blank" rel="noopener noreferrer">Дзен</a><a href="https://t.me/hvostolap" target="_blank" rel="noopener noreferrer">Телеграм</a><a href="https://vk.ru/club244319343" target="_blank" rel="noopener noreferrer">Вконтакте</a></nav></div><div class="footer-bottom"><span>©&nbsp;2026 Без&nbsp;слов</span><button type="button" data-signup>Войти в&nbsp;дневник</button></div></div></footer>
+ <footer class="site-footer"><div class="container">
+  <div class="footer-main">
+   <div><a class="brand footer-brand" href="#top">БЕЗ&nbsp;СЛОВ</a><p class="footer-tagline">{text('557:1009')}</p></div>
+   <nav class="footer-nav" aria-label="Социальные сети проекта"><a href="https://dzen.ru/id/6ad60bcfd802a47910292e13" target="_blank" rel="noopener noreferrer">Дзен</a><a href="https://t.me/hvostolap" target="_blank" rel="noopener noreferrer">Телеграм</a><a href="https://vk.ru/club244319343" target="_blank" rel="noopener noreferrer">Вконтакте</a></nav>
+  </div>
+  <div class="footer-bottom"><span>©&nbsp;2026 Без&nbsp;слов</span><button type="button" data-signup>Войти в&nbsp;дневник</button></div>
+  <nav class="footer-privacy" aria-label="Конфиденциальность">
+   <a href="./privacy.html">Политика конфиденциальности</a>
+   <button type="button" data-cookie-settings aria-controls="analytics-notice" aria-expanded="false" hidden>Настройки cookie</button>
+  </nav>
+ </div></footer>
  <dialog class="signup-dialog" id="signup-dialog" aria-labelledby="signup-title" aria-describedby="signup-description">
   <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть"><span aria-hidden="true"></span></button>
   <div class="signup-form-view" id="signup-form-view"><p class="dialog-kicker">БЕЗ&nbsp;СЛОВ</p><h2 id="signup-title">Встретимся<br>в&nbsp;дневнике</h2><p id="signup-description">Оставьте почту&nbsp;— пригласим вас на&nbsp;тестирование «Без&nbsp;слов».</p>
-   <form id="signup-form" class="ym-disable-keys" novalidate><label for="signup-email">Ваша почта</label><input id="signup-email" class="ym-disable-keys" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.ru" maxlength="254" required aria-describedby="signup-error signup-note"><div class="signup-honeypot" aria-hidden="true"><label for="signup-website">Ваш сайт</label><input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off"></div><p class="form-error" id="signup-error" role="alert"></p><button class="button signup-submit" type="submit"><span>Записаться на&nbsp;тестирование</span><span class="button-spinner" aria-hidden="true"></span></button><p class="signup-note" id="signup-note"><span>Используем почту только для&nbsp;связи о&nbsp;тестировании.</span> <button type="button" data-info="privacy">Как обрабатываем данные</button></p></form>
+   <form id="signup-form" class="ym-disable-keys" method="dialog" novalidate>
+    <label for="signup-email">Ваша почта</label>
+    <input id="signup-email" class="ym-disable-keys" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.ru" maxlength="254" required aria-describedby="signup-error signup-note">
+    <div class="signup-honeypot" aria-hidden="true"><label for="signup-website">Ваш сайт</label><input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <p class="form-error" id="signup-error" role="alert"></p>
+    <div class="signup-consent">
+     <input id="signup-consent" type="checkbox" name="consent" required autocomplete="off" aria-describedby="consent-error">
+     <label for="signup-consent">Я&nbsp;ознакомлен(а) с&nbsp;<a href="./privacy.html" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a> и&nbsp;даю согласие на&nbsp;обработку персональных данных.</label>
+    </div>
+    <p class="form-error" id="consent-error" role="alert"></p>
+    <button class="button signup-submit" type="submit"><span>Записаться на&nbsp;тестирование</span><span class="button-spinner" aria-hidden="true"></span></button>
+    <p class="signup-note" id="signup-note"><span>Используем почту только для&nbsp;связи о&nbsp;тестировании.</span> <button type="button" data-info="privacy">Как обрабатываем данные</button></p>
+   </form>
   </div>
   <div class="signup-success-view" id="signup-success-view" hidden><p class="dialog-kicker">БЕЗ&nbsp;СЛОВ</p><h2 id="signup-success-title">Спасибо за&nbsp;интерес!</h2><p id="signup-success-description" role="status">Скоро свяжемся с&nbsp;вами по&nbsp;почте и&nbsp;расскажем, как попробовать дневник «Без&nbsp;слов».</p><button class="button" type="button" data-close-dialog>Понятно</button></div>
  </dialog>
@@ -183,10 +205,79 @@ page = f'''<!doctype html>
   </article>
  </dialog>
  <dialog class="info-dialog" id="info-dialog" aria-labelledby="info-title"><button class="dialog-close" type="button" data-close-info aria-label="Закрыть"><span aria-hidden="true"></span></button><h2 id="info-title"></h2><div id="info-content"></div></dialog>
- <aside class="analytics-notice" id="analytics-notice" aria-label="Статистика посещений" hidden><p>Мы используем Яндекс Метрику, чтобы понимать, как пользуются сайтом, и&nbsp;улучшать его.</p><button class="button button-small" type="button" data-dismiss-analytics>Понятно</button></aside>
+ <aside class="analytics-notice" id="analytics-notice" aria-label="Настройки cookie" hidden>
+  <p>С&nbsp;вашего согласия мы используем cookie Яндекс&nbsp;Метрики, чтобы понять, как пользуются сайтом. <a href="./privacy.html#cookies" target="_blank" rel="noopener noreferrer">Подробнее о&nbsp;cookie</a></p>
+  <div class="cookie-actions">
+   <button class="button button-light" type="button" data-analytics-choice="no">Отклонить</button>
+   <button class="button" type="button" data-analytics-choice="yes">Принять</button>
+  </div>
+ </aside>
  <noscript><p class="noscript-note">Чтобы открыть форму записи на&nbsp;тестирование, включите JavaScript. Текст страницы и&nbsp;ответы на&nbsp;вопросы доступны без&nbsp;него.</p></noscript>
 </body>
 </html>'''
 
+policy = f'''<!doctype html>
+<html lang="ru">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#f7f4eb">
+ <title>Политика конфиденциальности — Без слов</title>
+ <meta name="description" content="Как демоформа проверяет почту, как используются cookie и как изменить настройки Яндекс Метрики на сайте «Без слов».">
+ <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="./styles.css?v={revision('styles.css')}">
+</head>
+<body class="policy-page">
+ <header class="policy-header container">
+  <a class="brand" href="./index.html">БЕЗ&nbsp;СЛОВ</a>
+  <a class="policy-back" href="./index.html">На&nbsp;главную</a>
+ </header>
+ <main class="container">
+  <div class="policy-hero">
+   <h1>Политика<br>конфиденциальности</h1>
+   <p>Редакция от&nbsp;<time datetime="2026-12-24">24&nbsp;декабря 2026&nbsp;года</time></p>
+   <img src="./assets/kitten-peeking-v2.png" alt="">
+  </div>
+  <div class="policy-content">
+   <section>
+    <h2>О&nbsp;сайте</h2>
+    <p>«Без слов» — учебный проект о&nbsp;дневнике для&nbsp;владельцев питомцев. Здесь можно посмотреть пример дневника и&nbsp;попробовать демоформу. Сайт доступен без&nbsp;регистрации, ввода почты и&nbsp;согласия на&nbsp;аналитику.</p>
+   </section>
+   <section id="form">
+    <h2>Как мы обрабатываем почту</h2>
+    <p>В&nbsp;демоформе вы даёте согласие на&nbsp;обработку адреса электронной почты для&nbsp;проверки его формата. Проверка проходит в&nbsp;вашем браузере. Можно использовать тестовый адрес, например name@example.org.</p>
+    <p>Сайт не&nbsp;отправляет адрес на&nbsp;сервер или в&nbsp;Яндекс Метрику, не&nbsp;сохраняет его в&nbsp;базе и&nbsp;не&nbsp;отправляет приглашений. Когда вы завершаете заполнение или закрываете форму, мы очищаем поле и&nbsp;снимаем отметку согласия.</p>
+    <p>Вы можете передумать в&nbsp;любой момент до&nbsp;завершения — снимите галочку и&nbsp;закройте форму. Согласие в&nbsp;форме не&nbsp;включает аналитику.</p>
+   </section>
+   <section id="cookies">
+    <h2>Cookie и&nbsp;Яндекс Метрика</h2>
+    <p>Cookie — это небольшие файлы, которые браузер хранит на&nbsp;устройстве. На&nbsp;главной странице мы подключаем Яндекс Метрику только после нажатия «Принять». На&nbsp;странице политики счётчика нет.</p>
+    <p>Если вы разрешите аналитику, Яндекс получит технические данные о&nbsp;посещении, включая IP-адрес, сведения о&nbsp;браузере, страницу и&nbsp;источник перехода. Мы смотрим, сколько посетителей открывают и&nbsp;заполняют форму. Запись сеансов через Вебвизор отключена.</p>
+    <p>Метрика использует cookie и&nbsp;локальное хранилище для&nbsp;учёта визитов. Например, cookie _ym_uid помогает различать браузеры и&nbsp;хранится до&nbsp;года. Яндекс описывает <a href="https://yandex.ru/support/metrica/ru/general/how-it-works" rel="noreferrer">работу счётчика</a> и&nbsp;<a href="https://yandex.ru/support/metrica/ru/general/cookie-usage.html" rel="noreferrer">сроки хранения cookie</a>.</p>
+   </section>
+   <section>
+    <h2>Как изменить выбор</h2>
+    <p>Нажмите «Отклонить», чтобы пользоваться сайтом без&nbsp;Метрики. Если ничего не&nbsp;выбрать, аналитика тоже останется выключенной. Мы запоминаем ваш ответ в&nbsp;локальном хранилище браузера до&nbsp;изменения выбора или очистки данных сайта. Если хранилище недоступно, при&nbsp;следующем посещении спросим снова.</p>
+    <p>Открыть <a href="./index.html#cookie-settings">настройки cookie</a> можно в&nbsp;подвале главной страницы. Если отозвать согласие, страница перезагрузится без&nbsp;счётчика. Чтобы удалить уже сохранённые cookie и&nbsp;локальные данные, очистите данные сайта в&nbsp;настройках браузера.</p>
+   </section>
+   <section>
+    <h2>Хостинг и&nbsp;внешние ссылки</h2>
+    <p>Сайт размещён на&nbsp;GitHub Pages. Для&nbsp;безопасности хостинг регистрирует IP-адрес посетителя при&nbsp;загрузке страниц. Это происходит независимо от&nbsp;выбора cookie. Подробнее — в&nbsp;<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" rel="noreferrer">документации GitHub Pages</a>.</p>
+    <p>При переходе по&nbsp;ссылкам на&nbsp;другие сайты и&nbsp;в&nbsp;социальные сети действуют правила соответствующих площадок.</p>
+   </section>
+   <section>
+    <h2>Связь с&nbsp;проектом</h2>
+    <p>Автор проекта — Виктория Мурадова. По&nbsp;вопросам об&nbsp;обработке данных можно обратиться через <a href="https://vk.ru/club244319343" rel="noreferrer">сообщество проекта ВКонтакте</a>. Не&nbsp;публикуйте личные данные в&nbsp;открытых комментариях.</p>
+   </section>
+  </div>
+ </main>
+ <footer class="container policy-end">
+  <a href="./index.html" class="button">Вернуться на&nbsp;сайт</a>
+  <a href="./index.html#cookie-settings" class="policy-back">Настройки cookie</a>
+ </footer>
+</body>
+</html>'''
+
 (ROOT / 'index.html').write_text(page)
-print('Built index.html')
+(ROOT / 'privacy.html').write_text(policy)
+print('Built index.html and privacy.html')

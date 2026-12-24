@@ -10,6 +10,8 @@
   const signupEnabled = Boolean(config.signupEndpoint);
   const form = document.querySelector('#signup-form');
   const emailInput = document.querySelector('#signup-email');
+  const consent = document.querySelector('#signup-consent');
+  const consentError = document.querySelector('#consent-error');
   const error = document.querySelector('#signup-error');
   const submit = form.querySelector('[type="submit"]');
   const formView = document.querySelector('#signup-form-view');
@@ -20,20 +22,12 @@
   let requestId;
   let requestEmail;
 
-  function setupAnalytics() {
-    const counterId = Number(config.metrikaId);
-    if (!Number.isSafeInteger(counterId) || counterId <= 0) return;
-    const notice = document.querySelector('#analytics-notice');
-    const noticeKey = 'bez-slov:analytics-notice:v1';
-    let acknowledged = false;
-    try { acknowledged = localStorage.getItem(noticeKey) === 'seen'; } catch (_) { /* Storage is optional. */ }
-    if (notice) {
-      notice.hidden = acknowledged;
-      notice.querySelector('[data-dismiss-analytics]').addEventListener('click', () => {
-        notice.hidden = true;
-        try { localStorage.setItem(noticeKey, 'seen'); } catch (_) { /* Keep dismissal for this page view. */ }
-      });
-    }
+  const counterId = Number(config.metrikaId);
+  let analyticsActive = false;
+
+  function startAnalytics() {
+    if (analyticsActive) return;
+    analyticsActive = true;
     window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
     window.ym.l = window.ym.l || Date.now();
     const tag = document.createElement('script');
@@ -50,12 +44,72 @@
     });
   }
 
-  setupAnalytics();
+  function setupAnalyticsChoice() {
+    if (!Number.isSafeInteger(counterId) || counterId <= 0) return;
+    const notice = document.querySelector('#analytics-notice');
+    const settings = document.querySelector('[data-cookie-settings]');
+    const choices = notice.querySelectorAll('[data-analytics-choice]');
+    // Dismissing the old informational notice did not grant consent.
+    const key = 'bez-slov-product:analytics-consent:v1';
+    let choice;
+    let openedFromFooter = false;
+    try { choice = localStorage.getItem(key); } catch (_) { /* No persistent storage. */ }
+
+    function showNotice(show) {
+      notice.hidden = !show;
+      settings.setAttribute('aria-expanded', String(show));
+      for (const button of choices) {
+        button.setAttribute('aria-pressed', String(button.dataset.analyticsChoice === choice));
+      }
+    }
+
+    function applyChoice(value) {
+      choice = value;
+      showNotice(value !== 'yes' && value !== 'no');
+      if (value === 'yes') {
+        startAnalytics();
+      } else if (analyticsActive) {
+        // Unload the third-party script, including timers and automatic listeners.
+        analyticsActive = false;
+        location.reload();
+      }
+    }
+
+    settings.hidden = false;
+    settings.addEventListener('click', () => {
+      openedFromFooter = true;
+      showNotice(true);
+      (notice.querySelector('[aria-pressed="true"]') || choices[0]).focus();
+    });
+    for (const button of choices) {
+      button.addEventListener('click', () => {
+        const value = button.dataset.analyticsChoice;
+        try { localStorage.setItem(key, value); } catch (_) { /* This page only. */ }
+        applyChoice(value);
+        if (openedFromFooter) settings.focus({ preventScroll: true });
+        openedFromFooter = false;
+      });
+    }
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) applyChoice(event.newValue);
+    });
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      try { applyChoice(localStorage.getItem(key)); } catch (_) { applyChoice(null); }
+    });
+    applyChoice(choice);
+    if (location.hash === '#cookie-settings') {
+      history.replaceState(null, '', location.pathname + location.search);
+      settings.click();
+    }
+  }
+
+  setupAnalyticsChoice();
 
   function track(name, detail = {}) {
     document.dispatchEvent(new CustomEvent('bezslov:' + name, { detail }));
-    if (config.metrikaId && typeof window.ym === 'function') {
-      window.ym(config.metrikaId, 'reachGoal', name);
+    if (analyticsActive && typeof window.ym === 'function') {
+      window.ym(counterId, 'reachGoal', name);
     }
   }
 
@@ -265,6 +319,12 @@
     emailInput.setAttribute('aria-invalid', message && invalidField ? 'true' : 'false');
   }
 
+  function setConsentError(message) {
+    consentError.textContent = message;
+    consent.setAttribute('aria-invalid', String(Boolean(message)));
+  }
+  consent.addEventListener('change', () => setConsentError(''));
+
   document.querySelectorAll('[data-signup]').forEach(button => {
     button.addEventListener('click', () => {
       signupTrigger = button;
@@ -282,6 +342,11 @@
     button.addEventListener('click', () => signup.close());
   });
   signup.addEventListener('close', () => {
+    if (!submitting && !submitted) {
+      form.reset();
+      setError('');
+      setConsentError('');
+    }
     updateScrollLock();
     signupTrigger?.focus({ preventScroll: true });
   });
@@ -327,12 +392,13 @@
   };
 
   if (!signupEnabled) {
-    document.querySelector('#signup-description').textContent = 'Оставьте почту, если хотите попробовать дневник «Без\u00a0слов» в\u00a0числе первых.';
-    document.querySelector('#signup-note span').textContent = 'Мы не\u00a0передаем почту в\u00a0Яндекс Метрику.';
-    document.querySelector('#signup-success-description').textContent = 'Скоро расскажем, как попробовать дневник «Без\u00a0слов». До\u00a0встречи!';
+    document.querySelector('#signup-description').textContent = 'Это демоформа. Мы проверим формат адреса в\u00a0вашем браузере и\u00a0сразу очистим поле.';
+    document.querySelector('#signup-note span').textContent = 'Почта не\u00a0сохраняется.';
+    submit.querySelector('span').textContent = 'Завершить заполнение';
+    document.querySelector('#signup-success-description').textContent = 'Вы заполнили демоформу. Мы очистили поле и\u00a0не\u00a0сохранили адрес.';
     information.privacy.paragraphs = [
       'Почта нужна только для\u00a0проверки формата адреса в\u00a0браузере. После\u00a0нажатия на\u00a0кнопку мы очищаем поле. Сам адрес никуда не\u00a0отправляется.',
-      'В\u00a0Яндекс Метрике мы видим посещения и\u00a0нажатия на\u00a0кнопки. Введенную почту в\u00a0статистику не\u00a0передаем.'
+      'Если вы разрешили аналитику, Яндекс Метрика учитывает открытие и\u00a0заполнение формы без\u00a0адреса почты. Галочка в\u00a0форме не\u00a0включает аналитику.'
     ];
   }
 
@@ -427,11 +493,17 @@
     event.preventDefault();
     if (submitting || submitted) return;
     emailInput.value = emailInput.value.trim();
-    if (!emailInput.value) { setError('Укажите почту, на\u00a0которую отправить приглашение.'); emailInput.focus(); return; }
+    if (!emailInput.value) { setError('Укажите адрес электронной почты.'); emailInput.focus(); return; }
     if (!emailInput.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value)) {
       setError('Проверьте адрес: например, name@example.ru.'); emailInput.focus(); return;
     }
     setError('');
+    if (!consent.checked) {
+      setConsentError('Подтвердите согласие на\u00a0обработку данных.');
+      consent.focus();
+      return;
+    }
+    setConsentError('');
     if (!signupEnabled) {
       showThanks();
       track('signup_interest');
@@ -451,7 +523,8 @@
         website: form.elements.website.value,
         requestId,
         source: 'product-landing',
-        privacyVersion: config.privacyVersion || '2026-12-22'
+        consent: 'yes',
+        privacyVersion: config.privacyVersion
       });
       showThanks();
       track('signup_saved');
