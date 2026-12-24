@@ -2,6 +2,7 @@
 import html
 import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -10,14 +11,26 @@ copy = {row['id']: row['text'] for row in json.loads((ROOT / 'content-reference.
 def revision(path):
     return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12]
 
+# Keep short Russian words with the word that follows, including across
+# manual line breaks in the design. Hidden desktop breaks need a space too.
+SHORT_WORD = re.compile(
+    r'(?<![\w-])(в|во|к|ко|с|со|у|о|об|обо|от|ото|до|за|из|из-за|из-под|на|'
+    r'над|под|по|при|про|для|без|перед|через|после|а|и|или|но|не|ни|да|я)[ \n](?=\S)',
+    re.IGNORECASE,
+)
+
+def format_copy(value):
+    value = SHORT_WORD.sub(r'\1' + '\u00a0', value).replace(' —', '\u00a0—')
+    return html.escape(value).replace('\n', '<br class="desktop-br">\n')
+
 def text(node):
-    return html.escape(copy[node]).replace('\n', '<br class="desktop-br">\n')
+    return format_copy(copy[node])
 
 CREATE_DIARY = 'Создать дневник'
 
 def button(label=CREATE_DIARY, style='', extra=''):
     signup = 'data-signup="create-diary"' if label == CREATE_DIARY else 'data-signup'
-    return f'<button class="button {style}" type="button" {signup} {extra}><span>{html.escape(label)}</span></button>'
+    return f'<button class="button {style}" type="button" {signup} {extra}><span>{format_copy(label)}</span></button>'
 
 situations = ''.join(f'''<article class="situation-card">
   <span class="eyebrow situation-number">0{i + 1}</span>
@@ -29,7 +42,7 @@ steps = [
     ('Упорядочьте сведения', 'Помощник свяжет новые записи с историей питомца\nи выделит, что изменилось. Важные сведения\nдля памятки подтверждаете вы.', 'step-03-organize-v1.png', 'Девушка просматривает упорядоченные наблюдения на планшете рядом с котёнком'),
     ('Используйте историю', 'Вернитесь к похожим эпизодам, соберите историю\nдля специалиста или передайте близкому памятку\nс привычками и актуальными инструкциями.', 'step-04-share-care-v1.png', 'Девушка передаёт близкому памятку по уходу за котёнком'),
 ]
-step_html = ''.join(f'''<details class="step-row"><summary><span class="step-number">0{i+2}</span><span>{html.escape(title)}</span><span class="expand-icon" aria-hidden="true"></span></summary><div class="step-answer"><p>{html.escape(body).replace(chr(10), '<br class="desktop-br">')}</p><img class="observation-illustration" src="./assets/{image}" alt="{html.escape(alt)}" width="1672" height="941" loading="lazy" decoding="async"></div></details>''' for i,(title,body,image,alt) in enumerate(steps))
+step_html = ''.join(f'''<details class="step-row"><summary><span class="step-number">0{i+2}</span><span>{format_copy(title)}</span><span class="expand-icon" aria-hidden="true"></span></summary><div class="step-answer"><p>{format_copy(body)}</p><img class="observation-illustration" src="./assets/{image}" alt="{html.escape(alt)}" width="1672" height="941" loading="lazy" decoding="async"></div></details>''' for i,(title,body,image,alt) in enumerate(steps))
 
 evidence = ''.join(f'''<article class="evidence-card {'evidence-ai' if i == 2 else ''}">
  <p class="eyebrow">{text(label)}</p><h3>{text(title)}</h3><p class="evidence-body">{text(body)}</p>
@@ -48,7 +61,7 @@ faq = [
     ('Можно пользоваться без AI?', 'Да. Сохраняйте записи и возвращайтесь к истории самостоятельно.'),
     ('Как прекратить пользоваться сервисом?', 'Приостановите записи или удалите профиль. Перед удалением можно выгрузить историю.'),
 ]
-faq_html = ''.join(f'''<details class="faq-item" {'open' if i == 0 else ''}><summary><span>{html.escape(q)}</span><span class="expand-icon" aria-hidden="true"></span></summary><div class="faq-answer"><p>{html.escape(a)}</p></div></details>''' for i,(q,a) in enumerate(faq))
+faq_html = ''.join(f'''<details class="faq-item" {'open' if i == 0 else ''}><summary><span>{format_copy(q)}</span><span class="expand-icon" aria-hidden="true"></span></summary><div class="faq-answer"><p>{format_copy(a)}</p></div></details>''' for i,(q,a) in enumerate(faq))
 
 page = f'''<!doctype html>
 <html lang="ru">
@@ -71,9 +84,9 @@ page = f'''<!doctype html>
  <script src="./script.js?v={revision('script.js')}" defer></script>
 </head>
 <body>
- <a class="skip-link" href="#main">К содержанию</a>
+ <a class="skip-link" href="#main">К&nbsp;содержанию</a>
  <header class="site-header container">
-   <a class="brand" href="#top" aria-label="Без слов — в начало">БЕЗ СЛОВ</a>
+   <a class="brand" href="#top" aria-label="Без слов — в начало">БЕЗ&nbsp;СЛОВ</a>
    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Открыть меню"><span></span><span></span></button>
    <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
     <a href="#how">Как работает</a><a href="#example">Пример разбора</a><a href="#faq">Вопросы</a>{button(style='button-small')}
@@ -110,13 +123,13 @@ page = f'''<!doctype html>
    <section class="benefits container" aria-labelledby="benefits-title"><div class="section-heading"><h2 id="benefits-title">{text('557:937')}</h2><p>{text('557:938')}</p></div><div class="benefits-grid">{benefits}</div>
     <h3 class="examples-heading">{text('557:959')}</h3>
     <div class="product-previews">
-     <figure class="product-preview"><div class="preview-frame preview-care"><div class="mock-toolbar"><span class="mock-brand">БЕЗ СЛОВ</span><span>Белла</span></div><div class="mock-note"><h4>{text('557:965')}</h4><p>{text('557:966')}</p>
+     <figure class="product-preview"><div class="preview-frame preview-care"><div class="mock-toolbar"><span class="mock-brand">БЕЗ&nbsp;СЛОВ</span><span>Белла</span></div><div class="mock-note"><h4>{text('557:965')}</h4><p>{text('557:966')}</p>
       <button type="button" class="mock-button" data-bella="care" aria-haspopup="dialog" aria-controls="bella-dialog">{text('557:968')}</button>
      </div></div><figcaption><h4>{text('557:980')}</h4><p>{text('557:982')}</p></figcaption></figure>
      <figure class="product-preview"><div class="preview-frame preview-history"><h4>История Беллы</h4>
       <ol class="mock-timeline">
-       <li><button type="button" data-bella="first" aria-haspopup="dialog" aria-controls="bella-dialog"><span>Первая запись</span><strong>Ушла из комнаты</strong></button></li>
-       <li><button type="button" data-bella="next" aria-haspopup="dialog" aria-controls="bella-dialog"><span>Следующая запись</span><strong>Осталась на расстоянии</strong></button></li>
+       <li><button type="button" data-bella="first" aria-haspopup="dialog" aria-controls="bella-dialog"><span>Первая запись</span><strong>Ушла из&nbsp;комнаты</strong></button></li>
+       <li><button type="button" data-bella="next" aria-haspopup="dialog" aria-controls="bella-dialog"><span>Следующая запись</span><strong>Осталась на&nbsp;расстоянии</strong></button></li>
       </ol>
      </div><figcaption><h4>{text('557:981')}</h4><p>{text('557:983')}</p></figcaption></figure>
     </div><div class="section-action">{button()}</div>
@@ -125,53 +138,53 @@ page = f'''<!doctype html>
    <section class="final-cta" aria-labelledby="final-title"><div class="container final-cta-content"><h2 id="final-title">{text('557:1004')}</h2><p>{text('557:1005')}</p>{button()}</div></section>
   </div>
  </main>
- <footer class="site-footer"><div class="container"><div class="footer-main"><div><a class="brand footer-brand" href="#top">БЕЗ СЛОВ</a><p class="footer-tagline">{text('557:1009')}</p></div><nav class="footer-nav" aria-label="Социальные сети проекта"><a href="https://dzen.ru/id/6ad60bcfd802a47910292e13" target="_blank" rel="noopener noreferrer">Дзен</a><a href="https://t.me/hvostolap" target="_blank" rel="noopener noreferrer">Телеграм</a><a href="https://vk.ru/club244319343" target="_blank" rel="noopener noreferrer">Вконтакте</a></nav></div><div class="footer-bottom"><span>© 2026 Без слов</span><button type="button" data-signup>Войти в дневник</button></div></div></footer>
+ <footer class="site-footer"><div class="container"><div class="footer-main"><div><a class="brand footer-brand" href="#top">БЕЗ&nbsp;СЛОВ</a><p class="footer-tagline">{text('557:1009')}</p></div><nav class="footer-nav" aria-label="Социальные сети проекта"><a href="https://dzen.ru/id/6ad60bcfd802a47910292e13" target="_blank" rel="noopener noreferrer">Дзен</a><a href="https://t.me/hvostolap" target="_blank" rel="noopener noreferrer">Телеграм</a><a href="https://vk.ru/club244319343" target="_blank" rel="noopener noreferrer">Вконтакте</a></nav></div><div class="footer-bottom"><span>©&nbsp;2026 Без&nbsp;слов</span><button type="button" data-signup>Войти в&nbsp;дневник</button></div></div></footer>
  <dialog class="signup-dialog" id="signup-dialog" aria-labelledby="signup-title" aria-describedby="signup-description">
   <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть"><span aria-hidden="true"></span></button>
-  <div class="signup-form-view" id="signup-form-view"><p class="dialog-kicker">БЕЗ СЛОВ</p><h2 id="signup-title">Встретимся<br>в дневнике</h2><p id="signup-description">Оставьте почту — пригласим вас на тестирование «Без слов».</p>
-   <form id="signup-form" class="ym-disable-keys" novalidate><label for="signup-email">Ваша почта</label><input id="signup-email" class="ym-disable-keys" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.ru" maxlength="254" required aria-describedby="signup-error signup-note"><div class="signup-honeypot" aria-hidden="true"><label for="signup-website">Ваш сайт</label><input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off"></div><p class="form-error" id="signup-error" role="alert"></p><button class="button signup-submit" type="submit"><span>Записаться на тестирование</span><span class="button-spinner" aria-hidden="true"></span></button><p class="signup-note" id="signup-note"><span>Используем почту только для связи о тестировании.</span> <button type="button" data-info="privacy">Как обрабатываем данные</button></p></form>
+  <div class="signup-form-view" id="signup-form-view"><p class="dialog-kicker">БЕЗ&nbsp;СЛОВ</p><h2 id="signup-title">Встретимся<br>в&nbsp;дневнике</h2><p id="signup-description">Оставьте почту&nbsp;— пригласим вас на&nbsp;тестирование «Без&nbsp;слов».</p>
+   <form id="signup-form" class="ym-disable-keys" novalidate><label for="signup-email">Ваша почта</label><input id="signup-email" class="ym-disable-keys" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.ru" maxlength="254" required aria-describedby="signup-error signup-note"><div class="signup-honeypot" aria-hidden="true"><label for="signup-website">Ваш сайт</label><input id="signup-website" name="website" type="text" tabindex="-1" autocomplete="off"></div><p class="form-error" id="signup-error" role="alert"></p><button class="button signup-submit" type="submit"><span>Записаться на&nbsp;тестирование</span><span class="button-spinner" aria-hidden="true"></span></button><p class="signup-note" id="signup-note"><span>Используем почту только для&nbsp;связи о&nbsp;тестировании.</span> <button type="button" data-info="privacy">Как обрабатываем данные</button></p></form>
   </div>
-  <div class="signup-success-view" id="signup-success-view" hidden><p class="dialog-kicker">БЕЗ СЛОВ</p><h2 id="signup-success-title">Спасибо за интерес!</h2><p id="signup-success-description" role="status">Скоро свяжемся с вами по почте и расскажем, как попробовать дневник «Без слов».</p><button class="button" type="button" data-close-dialog>Понятно</button></div>
+  <div class="signup-success-view" id="signup-success-view" hidden><p class="dialog-kicker">БЕЗ&nbsp;СЛОВ</p><h2 id="signup-success-title">Спасибо за&nbsp;интерес!</h2><p id="signup-success-description" role="status">Скоро свяжемся с&nbsp;вами по&nbsp;почте и&nbsp;расскажем, как попробовать дневник «Без&nbsp;слов».</p><button class="button" type="button" data-close-dialog>Понятно</button></div>
  </dialog>
  <dialog class="info-dialog bella-dialog" id="bella-dialog" aria-labelledby="bella-care-title">
   <button class="dialog-close" type="button" aria-label="Закрыть"><span aria-hidden="true"></span></button>
   <article id="bella-care" hidden>
-   <p class="bella-label">Пример памятки для близких</p>
-   <h2 id="bella-care-title" tabindex="-1">В гостях у Беллы</h2>
+   <p class="bella-label">Пример памятки для&nbsp;близких</p>
+   <h2 id="bella-care-title" tabindex="-1">В&nbsp;гостях у&nbsp;Беллы</h2>
    <h3>Когда придете</h3>
-   <p>Белла часто прячется под креслом. Оставьте дверь в спальню открытой, чтобы она могла уйти в тихое место.</p>
+   <p>Белла часто прячется под&nbsp;креслом. Оставьте дверь в&nbsp;спальню открытой, чтобы она могла уйти в&nbsp;тихое место.</p>
    <h3>Как познакомиться</h3>
-   <p>Сядьте на диван и дайте ей время. Не подходите к креслу и не берите Беллу на руки. Если захочет, она сама подойдет.</p>
-   <h3>Перед уходом</h3>
-   <p>Проверьте, есть ли вода в миске на кухне. Напишите мне, выходила ли Белла из укрытия.</p>
+   <p>Сядьте на&nbsp;диван и&nbsp;дайте ей время. Не&nbsp;подходите к&nbsp;креслу и&nbsp;не&nbsp;берите Беллу на&nbsp;руки. Если захочет, она сама подойдет.</p>
+   <h3>Перед&nbsp;уходом</h3>
+   <p>Проверьте, есть&nbsp;ли вода в&nbsp;миске на&nbsp;кухне. Напишите мне, выходила&nbsp;ли Белла из&nbsp;укрытия.</p>
    <button type="button" class="button" data-bella="first">Посмотреть историю Беллы</button>
   </article>
   <article id="bella-first" hidden>
-   <p class="bella-label">История Беллы · 12 мая</p>
-   <h2 id="bella-first-title" tabindex="-1">Ушла из комнаты</h2>
+   <p class="bella-label">История Беллы · 12&nbsp;мая</p>
+   <h2 id="bella-first-title" tabindex="-1">Ушла из&nbsp;комнаты</h2>
    <h3>Что случилось</h3>
-   <p>Вечером к нам пришел друг. Белла спала на подоконнике, а когда услышала его голос, спрыгнула и спряталась под креслом.</p>
+   <p>Вечером к&nbsp;нам пришел друг. Белла спала на&nbsp;подоконнике, а&nbsp;когда услышала его голос, спрыгнула и&nbsp;спряталась под&nbsp;креслом.</p>
    <h3>Что мы сделали</h3>
-   <p>Я показала другу, где она прячется. Он подошел к креслу и протянул руку.</p>
+   <p>Я&nbsp;показала другу, где она прячется. Он подошел к&nbsp;креслу и&nbsp;протянул руку.</p>
    <h3>Как отреагировала Белла</h3>
-   <p>Она сразу ушла в спальню. Вернулась на подоконник, только когда друг ушел.</p>
+   <p>Она сразу ушла в&nbsp;спальню. Вернулась на&nbsp;подоконник, только когда друг ушел.</p>
    <button type="button" class="button" data-bella="next">Следующая запись</button>
   </article>
   <article id="bella-next" hidden>
-   <p class="bella-label">История Беллы · 19 мая</p>
-   <h2 id="bella-next-title" tabindex="-1">Осталась на расстоянии</h2>
+   <p class="bella-label">История Беллы · 19&nbsp;мая</p>
+   <h2 id="bella-next-title" tabindex="-1">Осталась на&nbsp;расстоянии</h2>
    <h3>Что случилось</h3>
-   <p>Через неделю тот же друг снова зашел на чай. Белла выглянула из-за кресла.</p>
+   <p>Через&nbsp;неделю тот&nbsp;же друг снова зашел на&nbsp;чай. Белла выглянула из-за&nbsp;кресла.</p>
    <h3>Что мы сделали</h3>
-   <p>В этот раз я попросила его не подходить к Белле. Мы сели на диван и продолжили разговаривать.</p>
+   <p>В&nbsp;этот раз я&nbsp;попросила его не&nbsp;подходить к&nbsp;Белле. Мы сели на&nbsp;диван и&nbsp;продолжили разговаривать.</p>
    <h3>Как отреагировала Белла</h3>
-   <p>Минут через десять она вышла и легла на подоконник. К нам не подошла, но весь вечер провела в комнате.</p>
+   <p>Минут через&nbsp;десять она вышла и&nbsp;легла на&nbsp;подоконник. К&nbsp;нам не&nbsp;подошла, но&nbsp;весь вечер провела в&nbsp;комнате.</p>
    <button type="button" class="button" data-bella="first">Первая запись</button>
   </article>
  </dialog>
  <dialog class="info-dialog" id="info-dialog" aria-labelledby="info-title"><button class="dialog-close" type="button" data-close-info aria-label="Закрыть"><span aria-hidden="true"></span></button><h2 id="info-title"></h2><div id="info-content"></div></dialog>
- <aside class="analytics-notice" id="analytics-notice" aria-label="Статистика посещений" hidden><p>Мы используем Яндекс Метрику, чтобы понимать, как пользуются сайтом, и улучшать его.</p><button class="button button-small" type="button" data-dismiss-analytics>Понятно</button></aside>
- <noscript><p class="noscript-note">Чтобы открыть форму записи на тестирование, включите JavaScript. Текст страницы и ответы на вопросы доступны без него.</p></noscript>
+ <aside class="analytics-notice" id="analytics-notice" aria-label="Статистика посещений" hidden><p>Мы используем Яндекс Метрику, чтобы понимать, как пользуются сайтом, и&nbsp;улучшать его.</p><button class="button button-small" type="button" data-dismiss-analytics>Понятно</button></aside>
+ <noscript><p class="noscript-note">Чтобы открыть форму записи на&nbsp;тестирование, включите JavaScript. Текст страницы и&nbsp;ответы на&nbsp;вопросы доступны без&nbsp;него.</p></noscript>
 </body>
 </html>'''
 
